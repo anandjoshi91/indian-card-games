@@ -1,6 +1,6 @@
 # indian-card-games
 
-The rules of five Indian card games and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break** and **Mongoose**. Plain JavaScript, no dependencies, runs in the browser and in Node.
+The rules of six Indian card games and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break**, **Mongoose** and **Gulam Chor**. Plain JavaScript, no dependencies, runs in the browser and in Node.
 
 ```js
 import { createGame, play, viewOf, isOver, winners, createBot } from 'indian-card-games';
@@ -28,6 +28,17 @@ while (!isDone(g)) { turnOver(g); put(g, bot(g)); }          // 'middle', or the
 
 Everything is open here, so a computer player needs no cleverness, only a human weakness: it overlooks a card now and then.
 
+## Gulam Chor
+
+```js
+import { createGulamChor, putAllPairs, sourceOf, draw, hasChor } from 'indian-card-games';
+const g = createGulamChor({ players: 4, seed: 7 });
+for (let seat = 0; seat < 4; seat++) if (g.phase === 'pairs') putAllPairs(g, seat);       // or putPair(g, seat, a, b)
+while (!hasChor(g)) draw(g, Math.floor(Math.random() * g.hands[sourceOf(g)].length));     // a hidden card from the player before
+```
+
+It is all luck, so there is no computer player: any place in the other hand is as good as the next. `mixHand(g, seat)` shuffles a hand before somebody draws from it.
+
 ## The computer players
 
 | Level | How it plays |
@@ -49,4 +60,4 @@ How often one of them wins against the others (in brackets the fair share):
 
 **No cheating.** A player gets a view without any hidden card in it, and a test proves that it decides the same whatever the others hold.
 
-`npm test` runs 32 tests in about 20 seconds. MIT licence. Made for [onlinequicktool.com](https://onlinequicktool.com/games/).
+`npm test` runs 41 tests in about 20 seconds. MIT licence. Made for [onlinequicktool.com](https://onlinequicktool.com/games/).

@@ -43,3 +43,12 @@ Two to six players, the whole pack dealt out as closed piles.
 - **Mongoose!** If you put a card on your own pile although it did fit somewhere, everybody else gives you one of their closed cards.
 - **Winning:** be the first without cards. Whoever is left with the most is the Mongoose.
 - Sources: [GameYantra](https://gameyantra.com/games/mongoose/), [Mongooz](https://mongooz.win/) and [mongoose-game](https://github.com/matthew-sirman/mongoose-game). Those two only allow one higher, start the middle with another card, and let you play the top of your own open pile. Ours: nobody gives away their very last card.
+
+## Gulam Chor (the jack is the thief, the Indian Old Maid): `createGulamChor`
+Two to eight players, best with three to five.
+- **The pack:** one jack stays out, so 51 cards are dealt, with three jacks among them.
+- **Pairs:** everybody puts down their pairs, two cards of the same rank in any suits. Of three equal cards one stays in the hand.
+- **Your turn:** draw a hidden card from the player before you. If it makes a pair, put it down, if not, keep it. Then the next player draws from you.
+- **Safe:** whoever has no cards left is out of danger and is passed over.
+- **The chor:** two of the three jacks find each other in the end. Whoever is left with the last one is the chor, and the game is over.
+- Sources: Anand Joshi, who plays it at home, and [Pagat on Old Maid](https://www.pagat.com/passing/oldmaid.html), where a jack is the odd card in some countries. Some families only allow pairs of the same colour; ours doesn't.
