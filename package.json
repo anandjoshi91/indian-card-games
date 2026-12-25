@@ -1,0 +1,18 @@
+{
+  "name": "indian-card-games",
+  "version": "0.1.0",
+  "description": "Rules and computer players for 2-3-5 (Do Teen Paanch), Mendikot, Judgement (Kachuful), Call Break and Mongoose. No dependencies.",
+  "keywords": ["card game", "indian card games", "2-3-5", "teen do paanch", "mendikot", "mendicot", "judgement", "kachuful", "oh hell", "call break", "callbreak", "mongoose", "trick taking", "game ai", "bot"],
+  "license": "MIT",
+  "author": "Anand Joshi",
+  "repository": { "type": "git", "url": "git+https://github.com/anandjoshi91/indian-card-games.git" },
+  "homepage": "https://github.com/anandjoshi91/indian-card-games#readme",
+  "bugs": "https://github.com/anandjoshi91/indian-card-games/issues",
+  "type": "module",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "exports": { ".": { "types": "./src/index.d.ts", "default": "./src/index.js" } },
+  "files": ["src", "eval", "RULES.md"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test", "eval": "node eval/match.js" }
+}

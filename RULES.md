@@ -1,0 +1,45 @@
+# The rules, and where they come from
+
+Checked in December 2026 against at least two sources for each game. Families play these games in many ways; where the sources differ, this says what the engine does.
+
+In every trick game the cards rank A K Q J 10 9 8 7 6 5 4 3 2, you have to follow suit if you can, the highest trump wins the trick (or, without a trump, the highest card of the suit that was led), and the winner leads the next one. In India the turn usually goes round to the right. The engine only knows "the next seat".
+
+## 2-3-5 (Do Teen Paanch, Teen Do Paanch): `teendopaanch`
+Three players, 30 cards: everything from the 8 up, plus the 7 of spades and the 7 of hearts.
+- **Targets:** the dealer has to win 2 tricks, the next player 5, the third 3. The deal moves on every round, so everybody gets every target.
+- **Trumps:** everybody gets 5 cards. The player with the target of 5 names trumps after seeing only those. Then come 3 and 2 more cards, and the same player leads.
+- **Taking cards:** in the next round, a player who won more than their target takes one card for each extra trick from a player who fell short, without seeing it, and gives back another card. It can't be the same card, and has to be from a suit of which you hold at least three (if there is one). First the player with the target of 5, then 3, then 2; from the dealer first, then the target of 3, then 5.
+- **Points:** one for every trick. The most after 6 rounds wins (`rounds`: 3, 6, 9, …).
+- Sources: [Pagat](https://www.pagat.com/whist/3-2-5.html), [Cats at Cards](https://catsatcards.com/Games/ThreeTwoFive.html), [Game Rules](https://gamerules.com/rules/teen-do-paanch/). Not included: sevens as permanent trumps, handing over a trick instead of a card.
+
+## Mendikot (Mendicot, Mindi): `mendikot`
+Four players in two teams, partners opposite each other, 13 cards each. The **tens** decide.
+- **Trumps:** `cut` (cut hukum): there are none until somebody can't follow suit; the suit they throw is trumps from that card on. Or `choose`: the player after the dealer names them after seeing five cards.
+- **Winning a round:** the team with three or four tens. With two each, the team with seven or more tricks.
+- **Points:** Pagat knows of no fixed way to count. The engine gives 1 for a win, 2 for all four tens (a mendikot) and 3 for all 13 tricks. First to 5 wins (`to`).
+- **Next dealer:** the losing side deals. If the dealer's team loses, the same player deals again (after losing all 13 tricks, the partner); if it wins, the next player does.
+- Sources: [Pagat](https://www.pagat.com/pointtrk/mendikot.html), [GameYantra](https://gameyantra.com/games/mendicot/).
+
+## Judgement (Kachuful, Oh Hell): `judgement`
+Three to six players, everybody for themselves. Say how many tricks you will win, then win exactly that many.
+- **Rounds:** 7 cards each, then 6, down to 1 (`cards`, and `back: true` to climb up again).
+- **Trumps** go round: spades, diamonds, clubs, hearts. That's what the name says: **ka**ri, **chu**kat, **fu**lli, **l**al.
+- **Bids:** from the player after the dealer. The dealer comes last and may not make the bids add up to the number of tricks, so somebody is always wrong.
+- **Points:** 10 plus your bid if you're exactly right, otherwise nothing.
+- Sources: [Pagat](https://www.pagat.com/exact/ohhell.html), [Taash](https://taash.techkarmic.com/games/judgement), [Kachuful](https://kachufull.vercel.app/how-to-play).
+
+## Call Break (Lakdi, Ghochi): `callbreak`
+Four players, everybody for themselves, 13 cards each. Spades are always trumps.
+- **Calls:** 1 to 13 tricks. If somebody has no spade, the cards are dealt again.
+- **Play:** you have to go higher than the best card in the trick if you can. Without the suit you have to play a spade that wins; if you have none that does, any card. Once a trick is trumped, following suit is enough.
+- **Points:** your call if you make it, plus 0.1 for every extra trick; if you don't, your call is taken off. Five rounds.
+- Sources: [Cats at Cards](https://catsatcards.com/Games/Call-Break.html), [Pagat](https://www.pagat.com/auctionwhist/call_bridge.html) (as Call Bridge, with variants).
+
+## Mongoose: `createMongoose`
+Two to six players, the whole pack dealt out as closed piles.
+- **Your turn:** turn over your top card and play it if it fits, then turn over the next one.
+- **Where it fits:** in the middle, where each suit is built up from the ace to the king; or on another player's open pile, one higher or one lower than its top card, in any suit (a king doesn't go on an ace).
+- **If it fits nowhere,** it goes on your own open pile and your turn ends. When your closed pile is empty, turn over the open one.
+- **Mongoose!** If you put a card on your own pile although it did fit somewhere, everybody else gives you one of their closed cards.
+- **Winning:** be the first without cards. Whoever is left with the most is the Mongoose.
+- Sources: [GameYantra](https://gameyantra.com/games/mongoose/), [Mongooz](https://mongooz.win/) and [mongoose-game](https://github.com/matthew-sirman/mongoose-game). Those two only allow one higher, start the middle with another card, and let you play the top of your own open pile. Ours: nobody gives away their very last card.
