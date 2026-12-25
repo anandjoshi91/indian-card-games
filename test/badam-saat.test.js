@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { createBadamSaat, canPlay, openPlaces, playCard, pass, nextRound, badamWinners, badamView, badamBot, pointsIn, saveBadamSaat, loadBadamSaat, OPENER, parseCard, randomFrom, rankOf, suitOf } from '../src/index.js';
+import { createSevens, createBadamSaat, canPlay, openPlaces, playCard, pass, nextRound, badamWinners, badamView, badamBot, pointsIn, saveBadamSaat, loadBadamSaat, OPENER, parseCard, randomFrom, rankOf, suitOf } from '../src/index.js';
 const cards = t => (t ? t.split(' ').map(parseCard) : []), C = parseCard;
 const table = (hands, rows, extra = {}) => Object.assign(createBadamSaat({ players: hands.length, seed: 1, rounds: 1 }), { hands: hands.map(cards), rows, turn: 0 }, extra);
 test('all 52 cards are dealt, and the 7 of hearts starts and has to be played', () => { for (let n = 3; n <= 8; n++) { const g = createBadamSaat({ players: n, seed: n }), c = g.hands.map(h => h.length); assert.equal(new Set(g.hands.flat()).size, 52); assert.ok(Math.max(...c) - Math.min(...c) <= 1); assert.ok(g.hands[g.turn].includes(OPENER)); assert.deepEqual(canPlay(g), [OPENER]); assert.equal(OPENER, C('7h')); assert.throws(() => pass(g)); assert.throws(() => playCard(g, g.hands[g.turn].find(x => x !== OPENER))); } });
@@ -15,3 +15,10 @@ test('no cheating: a player decides the same whatever the others hold', () => { 
 const share = (a, b, games) => { let w = 0; for (let s = 0; s < games; s++) { const g = createBadamSaat({ seed: s, rounds: 5 }), r = randomFrom(s + 3), me = s % 4, A = badamBot(a), B = badamBot(b); while (g.phase !== 'over') { if (g.phase === 'round') { nextRound(g); continue; } const c = (g.turn === me ? A : B)(badamView(g, g.turn), r); c === null ? pass(g) : playCard(g, c); } const x = badamWinners(g); if (x.includes(me)) w += 1 / x.length; } return w / games; };
 test('medium beats easy', () => { const x = share('medium', 'easy', 800); assert.ok(x > 0.42, String(x)); });
 test('hard beats easy, quickly enough for a phone', () => { const t = Date.now(), x = share('hard', 'easy', 45); assert.ok(x > 0.42, String(x)); assert.ok(Date.now() - t < 60000); });
+test('Sevens: the 7 of diamonds starts, picture cards count 10, whole games keep to the rules and come back', () => {
+  for (let n = 3; n <= 6; n++) for (let s = 0; s < 20; s++) { const g = createSevens({ players: n, seed: s, rounds: 2 }), r = randomFrom(s), bots = Array.from({ length: n }, (_, i) => badamBot(['easy', 'medium'][i % 2])); if (s < 2) bots[0] = badamBot('hard'); assert.deepEqual(canPlay(g), [C('7d')]);
+    while (g.phase !== 'over') { if (g.phase === 'round') { nextRound(g); assert.deepEqual(canPlay(g), [C('7d')]); continue; } const f = canPlay(g), c = bots[g.turn](badamView(g, g.turn), r); assert.ok(f.length ? f.includes(c) : c === null); c === null ? pass(g) : playCard(g, c); }
+    assert.deepEqual(loadBadamSaat(saveBadamSaat(g)), g); }
+  assert.equal(pointsIn(cards('As 2s 10s Js Qs Ks'), 10), 43); const g = Object.assign(createSevens({ players: 3, seed: 1, rounds: 1 }), { hands: ['8d', 'Ks Jd', 'As 10c'].map(cards), rows: [null, null, [6, 6], null], turn: 0 }); playCard(g, C('8d')); assert.deepEqual(g.scores, [0, 20, 11]);
+  assert.throws(() => createBadamSaat({ opener: 3 })); assert.equal(loadBadamSaat('{"v":1,"players":4,"seed":9,"rounds":5,"moves":[]}').opener, OPENER);
+});

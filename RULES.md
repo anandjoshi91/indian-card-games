@@ -78,3 +78,4 @@ Four players by default, three to eight are possible. All 52 cards are dealt.
 - **The end of a round:** somebody has no cards left. The others count theirs: the ace 1, the number cards their number, the jack 11, the queen 12, the king 13.
 - **The winner:** the lowest score after five rounds.
 - Sources: [GameYantra](https://gameyantra.com/games/badamsaat/) and [Pagat on Sevens](https://www.pagat.com/layout/sevens.html). Many families play single rounds, or for counters.
+- **Sevens, Fan Tan or Parliament** (`createSevens`), as played in Western countries: the 7 of diamonds starts, and the picture cards count 10. Pagat's basic game lets the player after the dealer start with any 7 and ranks the ace above the king; both ways are common.

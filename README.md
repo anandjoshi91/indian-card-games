@@ -1,6 +1,6 @@
 # indian-card-games
 
-The rules of seven Indian card games (and their Western twins, **Old Maid**, **Spades** and **Oh Hell**) and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break**, **Mongoose**, **Gulam Chor** and **Badam Saat (Sevens)**. Plain JavaScript, no dependencies, runs in the browser and in Node.
+The rules of seven Indian card games (and their Western twins, **Old Maid**, **Spades**, **Oh Hell** and **Sevens**) and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break**, **Mongoose**, **Gulam Chor** and **Badam Saat (Sevens)**. Plain JavaScript, no dependencies, runs in the browser and in Node.
 
 ```js
 import { createGame, play, viewOf, isOver, winners, createBot } from 'indian-card-games';
@@ -52,6 +52,8 @@ console.log(g.scores, badamWinners(g));                                         
 
 Among three easy players (fair share 25%), `medium` wins 52% of the games and `hard` 63%; `hard` wins 36% among three medium ones. `hard` imagines the hidden cards 60 times, in agreement with who had to pass, and takes about 0.1 seconds at most.
 
+**Sevens** (Fan Tan) is the Western form: `createSevens({ seed: 7 })`, and the rest as above. The 7 of diamonds starts, and jacks, queens and kings count 10.
+
 ## The computer players
 
 | Level | How it plays |
@@ -75,4 +77,4 @@ How often one of them wins against the others (in brackets the fair share):
 
 **No cheating.** A player gets a view without any hidden card in it, and a test proves that it decides the same whatever the others hold.
 
-`npm test` runs 63 tests in about 35 seconds. MIT licence. Made for [onlinequicktool.com](https://onlinequicktool.com/games/).
+`npm test` runs 64 tests in about 35 seconds. MIT licence. Made for [onlinequicktool.com](https://onlinequicktool.com/games/).
