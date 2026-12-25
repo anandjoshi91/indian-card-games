@@ -52,3 +52,12 @@ Two to eight players, best with three to five.
 - **Safe:** whoever has no cards left is out of danger and is passed over.
 - **The chor:** two of the three jacks find each other in the end. Whoever is left with the last one is the chor, and the game is over.
 - Sources: Anand Joshi, who plays it at home, and [Pagat on Old Maid](https://www.pagat.com/passing/oldmaid.html), where a jack is the odd card in some countries. Some families only allow pairs of the same colour; ours doesn't.
+
+## Badam Saat (the seven of hearts, Badam Satti, Sevens, Fan Tan): `createBadamSaat`
+Four players by default, three to eight are possible. All 52 cards are dealt.
+- **The start:** whoever has the 7 of hearts plays it.
+- **The layout:** every suit starts with its 7 and grows from there one card at a time, down to the ace and up to the king.
+- **You have to play** if one of your cards fits. If none does, you pass.
+- **The end of a round:** somebody has no cards left. The others count theirs: the ace 1, the number cards their number, the jack 11, the queen 12, the king 13.
+- **The winner:** the lowest score after five rounds.
+- Sources: [GameYantra](https://gameyantra.com/games/badamsaat/) and [Pagat on Sevens](https://www.pagat.com/layout/sevens.html). Many families play single rounds, or for counters.

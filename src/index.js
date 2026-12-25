@@ -3,3 +3,4 @@ export { GAMES, createGame, legalMoves, isLegal, play, viewOf, isOver, winners, 
 export { createBot, think, LEVELS } from './bot.js';
 export { createMongoose, turnOver, put, placesFor, left, isDone, mongooseBot, saveMongoose, loadMongoose, OVERLOOKS } from './mongoose.js';
 export { createGulamChor, putPair, putAllPairs, pairsIn, sourceOf, draw, mixHand, hasChor, saveGulamChor, loadGulamChor, JACK, OUT } from './gulam-chor.js';
+export { createBadamSaat, canPlay, openPlaces, playCard, pass, nextRound, badamWinners, badamView, badamBot, pointsIn, saveBadamSaat, loadBadamSaat, BADAM_LEVELS, OPENER } from './badam-saat.js';

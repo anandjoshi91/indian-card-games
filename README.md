@@ -1,6 +1,6 @@
 # indian-card-games
 
-The rules of six Indian card games and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break**, **Mongoose** and **Gulam Chor**. Plain JavaScript, no dependencies, runs in the browser and in Node.
+The rules of seven Indian card games and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break**, **Mongoose**, **Gulam Chor** and **Badam Saat (Sevens)**. Plain JavaScript, no dependencies, runs in the browser and in Node.
 
 ```js
 import { createGame, play, viewOf, isOver, winners, createBot } from 'indian-card-games';
@@ -39,6 +39,17 @@ while (!hasChor(g)) draw(g, Math.floor(Math.random() * g.hands[sourceOf(g)].leng
 
 It is all luck, so there is no computer player: any place in the other hand is as good as the next. `mixHand(g, seat)` shuffles a hand before somebody draws from it.
 
+## Badam Saat
+
+```js
+import { createBadamSaat, canPlay, playCard, pass, nextRound, badamView, badamBot, badamWinners } from 'indian-card-games';
+const g = createBadamSaat({ seed: 7 }), bot = badamBot('medium');                         // four players, five rounds
+while (g.phase !== 'over') g.phase === 'round' ? nextRound(g) : canPlay(g).length ? playCard(g, bot(badamView(g, g.turn))) : pass(g);
+console.log(g.scores, badamWinners(g));                                                   // the lowest score wins
+```
+
+Among three easy players (fair share 25%), `medium` wins 52% of the games and `hard` 63%; `hard` wins 36% among three medium ones. `hard` imagines the hidden cards 60 times, in agreement with who had to pass, and takes about 0.1 seconds at most.
+
 ## The computer players
 
 | Level | How it plays |
@@ -60,4 +71,4 @@ How often one of them wins against the others (in brackets the fair share):
 
 **No cheating.** A player gets a view without any hidden card in it, and a test proves that it decides the same whatever the others hold.
 
-`npm test` runs 41 tests in about 20 seconds. MIT licence. Made for [onlinequicktool.com](https://onlinequicktool.com/games/).
+`npm test` runs 50 tests in about 20 seconds. MIT licence. Made for [onlinequicktool.com](https://onlinequicktool.com/games/).
