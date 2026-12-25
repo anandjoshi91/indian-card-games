@@ -12,7 +12,7 @@ test('every card is dealt once and lies in exactly one place, in every game and 
   for (const kind of KINDS) for (let s = 0; s < 40; s++) { const g = createGame(kind, { seed: s }), pick = random(s); while (!isOver(g)) { if (g.phase !== 'round') { const all = [...g.hands.flat(), ...g.stock.flat(), ...g.plays.map(p => p.card)]; assert.equal(new Set(all).size, all.length); assert.equal(all.length, g.n * sizeOf(g)); } play(g, pick(legalMoves(g))); } }
 });
 test('the same number deals the same cards in every round, whatever is played', () => {
-  for (const kind of KINDS) { const deals = k => { const g = createGame(kind, { seed: 77, options: kind === 'mendikot' ? { to: 9 } : {} }), pick = random(k), out = []; while (!isOver(g) && out.length < 4) { if (g.phase !== 'round' && !g.plays.length && !g.passed.length && out.length === g.round) out.push([...g.hands.flat(), ...g.stock.flat()].length + ':' + names([...g.hands[0], ...(g.stock[0] || [])])); play(g, pick(legalMoves(g))); } return out; }; assert.deepEqual(deals(1), deals(2)); }
+  for (const kind of KINDS) { const deals = k => { const g = createGame(kind, { seed: 77, options: { mendikot: { to: 9 }, spades: { to: 1e6 } }[kind] || {} }), pick = random(k), out = []; while (!isOver(g) && out.length < 4) { if (g.phase !== 'round' && !g.plays.length && !g.passed.length && out.length === g.round) out.push([...g.hands.flat(), ...g.stock.flat()].length + ':' + names([...g.hands[0], ...(g.stock[0] || [])])); play(g, pick(legalMoves(g))); } return out; }; assert.deepEqual(deals(1), deals(2)); }
 });
 test('a saved game comes back exactly, a damaged one is refused', () => {
   for (const kind of KINDS) for (let s = 0; s < 12; s++) { const g = createGame(kind, { seed: s }), pick = random(s + 5); for (let i = 0; i < 20 + s * 9 && !isOver(g); i++) play(g, pick(legalMoves(g))); const b = load(save(g)); assert.deepEqual(b, g); assert.deepEqual(JSON.parse(JSON.stringify(g)), g); }
@@ -60,4 +60,24 @@ test('Mendikot: tens decide, then tricks; all four tens are worth 2 and all tric
 });
 test('a view shows nothing that is hidden', () => {
   for (const kind of KINDS) { const g = createGame(kind, { seed: 21 }), pick = random(3); for (let i = 0; i < 90 && !isOver(g); i++) { for (let s = 0; s < g.n; s++) { const v = viewOf(g, s), text = JSON.stringify(v); assert.ok(v.hands.every((h, k) => (k === s ? !!h : h === null))); assert.ok(!('seed' in v) && !('stock' in v) && !('moves' in v) && !('log' in v)); assert.ok(v.passed.every(p => p.from === s || p.to === s)); if (g.turn !== s) assert.equal(v.pulled, null); assert.ok(text.length > 10); } play(g, pick(legalMoves(g))); } }
+});
+
+// ---- Spades ----
+const spades = (hands, bids, extra = {}) => table('spades', hands, { trump: 0, bids, ...extra });
+test('Spades: 13 cards each, bids from 0 to 13, the player after the dealer bids and leads first', () => { const g = createGame('spades', { seed: 4 }); assert.deepEqual(g.hands.map(h => h.length), [13, 13, 13, 13]); assert.equal(g.turn, (g.dealer + 1) % 4); assert.equal(legalMoves(g).length, 14); [3, 0, 4, 2].forEach(bid => play(g, { bid })); assert.equal(g.phase, 'play'); assert.equal(g.turn, (g.dealer + 1) % 4); assert.equal(g.trump, 0); assert.throws(() => play(createGame('spades', { seed: 4 }), { bid: 14 })); });
+test('Spades: nobody leads a spade before one was played, unless there is nothing else', () => {
+  const g = spades(['As 2h', '3h Ks', '4d 2s', '5h Qs'], [1, 1, 1, 1]); assert.equal(names(playable(g)), '2h'); assert.ok(!isLegal(g, { play: parseCard('As') })); play(g, { play: parseCard('2h') }); assert.equal(names(playable(g)), '3h'); play(g, { play: parseCard('3h') }); play(g, { play: parseCard('2s') }); play(g, { play: parseCard('5h') }); assert.equal(g.last.winner, 2);
+  const h = spades(['As 2h', '3h 4h', '4d 2s', '5h 6h'], [1, 1, 1, 1], { plays: [{ seat: 1, card: parseCard('3s') }] }); assert.equal(names(playable(h)), '2h As'); assert.equal(names(playable(spades(['As 2s', '3h 4h', '4d 5d', '5h 6h'], [1, 1, 1, 1]))), '2s As');
+});
+const last = (bids, won, extra = {}) => { const g = spades(['2h', '3h', '4h', 'Ah'], bids, { won, ...extra }); [2, 3, 4, 'A'].forEach(r => play(g, { play: parseCard(`${r}h`) })); return g; }; // seat 3 wins the last trick
+test('Spades: 10 points for each trick bid, 1 for a bag, and all of it lost if you miss', () => { const g = last([4, 3, 3, 3], [5, 2, 4, 1]); assert.deepEqual(g.scores, [72, -60]); assert.deepEqual(g.bags, [2, 0]); assert.equal(last([4, 3, 3, 3], [4, 3, 3, 2]).scores[1], 60); assert.equal(g.phase, 'round'); });
+test('Spades: ten bags cost 100 points, and the counting starts again', () => { const g = last([3, 3, 3, 3], [4, 3, 3, 2], { bags: [9, 4] }); assert.deepEqual(g.scores, [60 + 1 - 100, 60]); assert.deepEqual(g.bags, [0, 4]); assert.equal(last([1, 3, 1, 3], [3, 3, 4, 2], { bags: [8, 0] }).bags[0], 3); });
+test('Spades: a nil is 100 points for itself, and its tricks help nobody when it fails', () => {
+  const ok = last([0, 4, 5, 4], [0, 4, 5, 3]); assert.deepEqual(ok.scores, [150, 80]); assert.deepEqual(ok.result.sides[0].nils, [{ seat: 0, made: true }]);
+  const bad = last([0, 4, 5, 4], [2, 4, 4, 2]); assert.deepEqual(bad.scores, [-50 - 100 + 2, -80]); assert.equal(bad.bags[0], 2); assert.deepEqual(last([0, 7, 0, 6], [0, 7, 0, 5]).scores, [200, 130]);
+});
+test('Spades: 500 points win, with both there the higher score; at -500 the game is lost; equal scores go on', () => {
+  const at = scores => last([4, 3, 3, 3], [4, 3, 3, 2], { scores }); // +70 and +60
+  assert.equal(at([420, 300]).phase, 'round'); assert.equal(at([430, 300]).phase, 'over'); assert.deepEqual(winners(at([430, 300])), [0]); assert.deepEqual(winners(at([435, 460])), [1]); assert.equal(at([440, 450]).phase, 'round'); assert.equal(at([-600, 100]).phase, 'over'); assert.deepEqual(winners(at([-600, 100])), [1]);
+  assert.equal(last([4, 3, 3, 3], [4, 3, 3, 2], { scores: [140, 0], opt: { to: 200 } }).phase, 'over');
 });

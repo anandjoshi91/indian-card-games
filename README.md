@@ -1,6 +1,6 @@
 # indian-card-games
 
-The rules of seven Indian card games (and their Western twins, starting with **Old Maid**) and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break**, **Mongoose**, **Gulam Chor** and **Badam Saat (Sevens)**. Plain JavaScript, no dependencies, runs in the browser and in Node.
+The rules of seven Indian card games (and their Western twins, starting with **Old Maid** and **Spades**) and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break**, **Mongoose**, **Gulam Chor** and **Badam Saat (Sevens)**. Plain JavaScript, no dependencies, runs in the browser and in Node.
 
 ```js
 import { createGame, play, viewOf, isOver, winners, createBot } from 'indian-card-games';
@@ -68,9 +68,10 @@ How often one of them wins against the others (in brackets the fair share):
 | Call Break (25%) | 100% | 38% | 50% |
 | 2-3-5 (33%) | 95% | 45% | 54% |
 | Mendikot, as a team (50%) | 97% | 67% | 97% |
+| Spades, as a team (50%) | 100% | 75% | 90% |
 
 30 to 100 games each; `node eval/match.js 100 mendikot` measures it again. A move takes less than a quarter of a second, and `createBot('hard', { ms: 200 })` sets a limit.
 
 **No cheating.** A player gets a view without any hidden card in it, and a test proves that it decides the same whatever the others hold.
 
-`npm test` runs 52 tests in about 20 seconds. MIT licence. Made for [onlinequicktool.com](https://onlinequicktool.com/games/).
+`npm test` runs 59 tests in about 35 seconds. MIT licence. Made for [onlinequicktool.com](https://onlinequicktool.com/games/).

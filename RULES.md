@@ -35,6 +35,15 @@ Four players, everybody for themselves, 13 cards each. Spades are always trumps.
 - **Points:** your call if you make it, plus 0.1 for every extra trick; if you don't, your call is taken off. Five rounds.
 - Sources: [Cats at Cards](https://catsatcards.com/Games/Call-Break.html), [Pagat](https://www.pagat.com/auctionwhist/call_bridge.html) (as Call Bridge, with variants).
 
+## Spades (USA, the relative of Call Break): `spades`
+Four players in two teams, partners opposite each other, 13 cards each. Spades are always trumps.
+- **Bids:** everybody once, from the player after the dealer, 0 to 13. The two bids of a team are added up. A bid of 0 is a **nil**: that player wants no trick at all.
+- **Play:** the player after the dealer leads. You have to follow suit if you can, otherwise play any card. Nobody leads a spade before one was played on another suit, unless they have nothing else.
+- **Points:** 10 for each trick bid if the team makes them, plus 1 for every trick too many (a **bag**); if not, 10 off for each trick bid. Ten bags cost 100 points, and the counting starts again.
+- **Nil:** 100 points if it works, minus 100 if not; the partner's bid counts as usual. The tricks of a failed nil don't help the partner, they are bags.
+- **The end:** 500 points (`to`). If both teams get there, the higher score wins; a tie goes on. A team that falls to minus 500 loses.
+- Source: [Pagat](https://www.pagat.com/auctionwhist/spades.html). The minus 500 is one of its variants. Not included: blind nil, jokers.
+
 ## Mongoose: `createMongoose`
 Two to six players, the whole pack dealt out as closed piles.
 - **Your turn:** turn over your top card and play it if it fits, then turn over the next one.

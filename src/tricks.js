@@ -1,5 +1,5 @@
-// Four Indian trick games: 'judgement' (Kachuful), 'callbreak', 'teendopaanch' (2-3-5) and 'mendikot'. The rules, with
-// their sources, are in RULES.md. A game is plain data: JSON.stringify saves it. Seats go round from 0; you decide on
+// Trick games: 'judgement' (Kachuful), 'callbreak', 'teendopaanch' (2-3-5) and 'mendikot' from India, and 'spades' from the USA.
+// The rules, with their sources, are in RULES.md. A game is plain data: JSON.stringify saves it. Seats go round from 0; you decide on
 // which side of the table seat 1 sits (at home it's usually the right).
 //
 //   const g = createGame('callbreak', { seed: 42 });   legalMoves(g)   play(g, move)   viewOf(g, seat)   isOver(g)   winners(g)
@@ -14,6 +14,7 @@ export const GAMES = {
   callbreak: { players: 4, options: { rounds: 5 }, bids: true, beat: true },
   teendopaanch: { players: 3, options: { rounds: 6 }, choose: true },
   mendikot: { players: 4, options: { to: 5, trump: 'cut' }, teams: true }, // trump: 'cut' or 'choose'
+  spades: { players: 4, options: { to: 500 }, bids: true, teams: true }, // a bid of 0 is a nil
 };
 export const quotaOf = (g, seat) => [2, 5, 3][(seat - g.dealer + 3) % 3];
 export const partnerOf = seat => (seat + 2) % 4;
@@ -23,7 +24,7 @@ export function createGame(kind, { seed = Math.floor(Math.random() * 1e9), optio
   const opt = { ...rule.options, ...options }, n = kind === 'judgement' ? opt.players : rule.players;
   if (kind === 'judgement' && !(n >= 3 && n <= 6 && opt.cards >= 1 && opt.cards * n <= 52)) throw new Error('Judgement needs 3 to 6 players and enough cards for all');
   const g = { v: 1, kind, n, seed, opt, round: 0, dealer: Math.floor(randomFrom(seed ^ 0x5bd1e995)() * n), phase: '', turn: 0, hands: [], stock: [], trick: [], trump: null, won: [], tens: [], bids: [], scores: Array(n).fill(0), debt: null, queue: [], pulled: null, passed: [], plays: [], voids: [], last: null, result: null, log: [], moves: [] };
-  if (kind === 'mendikot') g.scores = [0, 0];
+  if (rule.teams) g.scores = [0, 0]; if (kind === 'spades') g.bags = [0, 0];
   deal(g); return g;
 }
 export const sizeOf = (g, round = g.round) => (g.kind === 'judgement' ? (round < g.opt.cards ? g.opt.cards - round : round - g.opt.cards + 2) : g.kind === 'teendopaanch' ? 10 : 13);
@@ -38,7 +39,7 @@ function deal(g) {
   }
   g.stock = [];
   g.trick = []; g.won = Array(n).fill(0); g.tens = [0, 0]; g.bids = Array(n).fill(null); g.queue = []; g.pulled = null; g.passed = []; g.plays = []; g.voids = Array.from({ length: n }, () => [false, false, false, false]); g.last = null; g.result = null;
-  g.turn = first; g.trump = kind === 'judgement' ? GAMES.judgement.cycle[g.round % 4] : kind === 'callbreak' ? 0 : null;
+  g.turn = first; g.trump = kind === 'judgement' ? GAMES.judgement.cycle[g.round % 4] : kind === 'callbreak' || kind === 'spades' ? 0 : null;
   if (kind === 'teendopaanch' || (kind === 'mendikot' && g.opt.trump === 'choose')) { g.phase = 'trump'; g.stock = g.hands.map(h => h.splice(5)); } else g.phase = GAMES[kind].bids ? 'bid' : 'play';
   g.hands.forEach(sortHand);
 }
@@ -50,8 +51,9 @@ export function trickWinner(trick, trump) {
 const best = g => g.trick.find(p => p.seat === trickWinner(g.trick, g.trump)).card;
 export const beats = (card, top, trump) => (suitOf(card) === suitOf(top) ? height(card) > height(top) : suitOf(card) === trump);
 
+export const isBroken = g => g.plays.some(p => suitOf(p.card) === 0); // Spades: may a spade be led?
 export function playable(g, hand = g.hands[g.turn]) {
-  if (!g.trick.length) return hand.slice();
+  if (!g.trick.length) { const plain = g.kind === 'spades' && !isBroken(g) ? hand.filter(c => suitOf(c)) : []; return plain.length ? plain : hand.slice(); }
   const led = suitOf(g.trick[0].card), same = hand.filter(c => suitOf(c) === led);
   if (!GAMES[g.kind].beat) return same.length ? same : hand.slice();
   // Call Break: go higher if you can; without the suit, a spade that wins; otherwise anything
@@ -68,6 +70,7 @@ export function legalMoves(g) {
   if (g.phase === 'give') return giveable(g).map(give => ({ give }));
   if (g.phase === 'play') return playable(g).map(card => ({ play: card }));
   const size = sizeOf(g), out = []; // bids
+  if (g.kind === 'spades') { for (let bid = 0; bid <= 13; bid++) out.push({ bid }); return out; }
   if (g.kind === 'callbreak') { for (let bid = 1; bid <= 13; bid++) out.push({ bid }); return out; }
   const others = g.bids.reduce((s, b) => s + (b || 0), 0), lastOne = g.bids.filter(b => b !== null).length === g.n - 1;
   for (let bid = 0; bid <= size; bid++) if (!(lastOne && others + bid === size)) out.push({ bid }); // the dealer may not make it come out even
@@ -114,12 +117,24 @@ function finish(g) { // the round is over: points, and whether that was the game
   else if (kind === 'callbreak') gain = g.bids.map((b, i) => (g.won[i] < b ? -b : Math.round(b * 10 + (g.won[i] - b)) / 10));
   else if (kind === 'teendopaanch') { gain = g.won.slice(); g.debt = g.won.map((w, i) => w - quotaOf(g, i)); }
   const r = { gain, won: g.won.slice() };
+  if (kind === 'spades') Object.assign(r, spadesPoints(g));
   if (kind === 'mendikot') {
     const tricks = [g.won[0] + g.won[2], g.won[1] + g.won[3]], team = g.tens[0] !== g.tens[1] ? (g.tens[0] > g.tens[1] ? 0 : 1) : tricks[0] > tricks[1] ? 0 : 1, all = tricks[team] === 13, kot = g.tens[team] === 4, mine = g.dealer % 2 === team;
     r.gain = [0, 0]; r.gain[team] = all ? 3 : kot ? 2 : 1; Object.assign(r, { team, tens: g.tens.slice(), tricks, how: all ? 'whitewash' : kot ? 'mendikot' : g.tens[0] === g.tens[1] ? 'tricks' : 'tens', dealer: mine ? (g.dealer + 1) % n : all ? partnerOf(g.dealer) : g.dealer }); // the losing side deals
   }
   g.scores = g.scores.map((s, i) => Math.round((s + r.gain[i]) * 10) / 10); g.result = r; g.log.push({ gain: r.gain, bids: g.bids.slice(), won: r.won });
+  if (kind === 'spades') { const [a, b] = g.scores, to = g.opt.to; g.phase = a !== b && (Math.max(a, b) >= to || Math.min(a, b) <= -to) ? 'over' : 'round'; return; } // or somebody is hopelessly behind
   g.phase = (kind === 'mendikot' ? Math.max(...g.scores) >= g.opt.to : g.round + 1 >= roundsOf(g)) ? 'over' : 'round';
+}
+// Spades: 10 points for each trick you bid if the two of you make them, and as many off if you don't. Every trick too many is a
+// bag: 1 point, but ten bags cost 100. A nil is 100 points or minus 100; the tricks of a failed one help nobody and are bags.
+function spadesPoints(g) {
+  const team = t => {
+    const two = [t, t + 2], sum = l => l.reduce((n, i) => n + g.won[i], 0), nils = two.filter(i => g.bids[i] === 0), bid = g.bids[t] + g.bids[t + 2], own = sum(two.filter(i => g.bids[i])), made = own >= bid;
+    const bags = (bid && made ? own - bid : 0) + sum(nils), contract = made ? bid * 10 : -bid * 10, nil = nils.reduce((n, i) => n + (g.won[i] ? -100 : 100), 0); g.bags[t] += bags; const fine = Math.floor(g.bags[t] / 10) * 100; g.bags[t] %= 10;
+    return { bid, own, made, bags, contract, nil, nils: nils.map(seat => ({ seat, made: !g.won[seat] })), fine, gain: contract + nil + bags - fine };
+  }, sides = [team(0), team(1)];
+  return { gain: sides.map(s => s.gain), sides };
 }
 export const isOver = g => g.phase === 'over';
 export function winners(g) { const top = Math.max(...g.scores), out = []; g.scores.forEach((s, i) => { if (s === top) out.push(i); }); return out; } // seats, or in Mendikot teams: 0 is seats 0 and 2
