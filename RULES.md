@@ -28,6 +28,13 @@ Three to six players, everybody for themselves. Say how many tricks you will win
 - **Points:** 10 plus your bid if you're exactly right, otherwise nothing.
 - Sources: [Pagat](https://www.pagat.com/exact/ohhell.html), [Taash](https://taash.techkarmic.com/games/judgement), [Kachuful](https://kachufull.vercel.app/how-to-play).
 
+## Oh Hell (Up and Down the River, Blackout, Nomination Whist; the Western Judgement): `ohhell`
+Three to six players, everybody for themselves. The same idea as Judgement, with these differences:
+- **Rounds:** 7 cards each, down to 1 and up to 7 again, 13 rounds (`cards`, and `back: false` to stop at 1).
+- **Trumps:** after dealing, the next card is turned up, and its suit is trumps. If all 52 cards are dealt, there are none.
+- **Points:** 1 for every trick, and 10 more if the bid is exactly right.
+- Source: [Pagat](https://www.pagat.com/exact/ohhell.html), which starts with 10 cards for up to five players; many people play from 7.
+
 ## Call Break (Lakdi, Ghochi): `callbreak`
 Four players, everybody for themselves, 13 cards each. Spades are always trumps.
 - **Calls:** 1 to 13 tricks. If somebody has no spade, the cards are dealt again.

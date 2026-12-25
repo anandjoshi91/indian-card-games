@@ -1,11 +1,11 @@
 /** suit * 13 + rank: suits spades, hearts, diamonds, clubs; rank 0 is the ace, 12 the king */
 export type Card = number;
-export type Kind = 'judgement' | 'callbreak' | 'teendopaanch' | 'mendikot' | 'spades';
+export type Kind = 'judgement' | 'ohhell' | 'callbreak' | 'teendopaanch' | 'mendikot' | 'spades';
 export type Level = 'easy' | 'medium' | 'hard';
 export type Move = { bid: number } | { trump: number } | { pull: number } | { give: Card } | { play: Card } | { next: true };
 export type Phase = 'bid' | 'trump' | 'pull' | 'give' | 'play' | 'round' | 'over';
 export interface Options { players?: number; cards?: number; back?: boolean; rounds?: number; to?: number; trump?: 'cut' | 'choose' }
-export interface Game { kind: Kind; n: number; seed: number; opt: Options; round: number; dealer: number; phase: Phase; turn: number; hands: Card[][]; trick: { seat: number; card: Card }[]; trump: number | null; won: number[]; tens: number[]; bags?: number[]; bids: (number | null)[]; scores: number[]; queue: { by: number; from: number }[]; pulled: Card | null; passed: { card: Card; from: number; to: number }[]; last: { trick: { seat: number; card: Card }[]; winner: number } | null; result: any; log: any[]; moves: Move[] }
+export interface Game { kind: Kind; n: number; seed: number; opt: Options; round: number; dealer: number; phase: Phase; turn: number; hands: Card[][]; trick: { seat: number; card: Card }[]; trump: number | null; won: number[]; tens: number[]; bags?: number[]; up?: Card | null; bids: (number | null)[]; scores: number[]; queue: { by: number; from: number }[]; pulled: Card | null; passed: { card: Card; from: number; to: number }[]; last: { trick: { seat: number; card: Card }[]; winner: number } | null; result: any; log: any[]; moves: Move[] }
 export interface View extends Omit<Game, 'hands' | 'moves' | 'seed' | 'log'> { seat: number; hands: (Card[] | null)[]; count: number[]; left: number; legal: Move[] }
 export type Bot = (view: View, random?: () => number) => Move;
 export const SUITS: string[], RANKS: string[], LEVELS: Record<Level, any>, GAMES: Record<Kind, any>, OVERLOOKS: Record<Level, number>;

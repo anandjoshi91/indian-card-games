@@ -81,3 +81,13 @@ test('Spades: 500 points win, with both there the higher score; at -500 the game
   assert.equal(at([420, 300]).phase, 'round'); assert.equal(at([430, 300]).phase, 'over'); assert.deepEqual(winners(at([430, 300])), [0]); assert.deepEqual(winners(at([435, 460])), [1]); assert.equal(at([440, 450]).phase, 'round'); assert.equal(at([-600, 100]).phase, 'over'); assert.deepEqual(winners(at([-600, 100])), [1]);
   assert.equal(last([4, 3, 3, 3], [4, 3, 3, 2], { scores: [140, 0], opt: { to: 200 } }).phase, 'over');
 });
+
+// ---- Oh Hell ----
+test('Oh Hell: 7 cards down to 1 and up again, the next card makes trumps, the dealer may not make it even', () => {
+  const g = createGame('ohhell', { seed: 3 }), sizes = [], pick = random(2); while (!isOver(g)) { if (g.phase === 'bid' && g.bids.every(b => b === null)) { sizes.push(g.hands[0].length); assert.equal(g.trump, suitOf(g.up)); assert.ok(!g.hands.flat().includes(g.up)); assert.equal(g.turn, (g.dealer + 1) % 4); }
+    if (g.phase === 'bid' && g.bids.filter(b => b === null).length === 1) assert.equal(legalMoves(g).some(m => m.bid + g.bids.reduce((s, b) => s + (b || 0), 0) === sizeOf(g)), false); play(g, pick(legalMoves(g))); }
+  assert.deepEqual(sizes, [7, 6, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 7]); assert.equal(roundsOfHell(g), 13);
+});
+const roundsOfHell = g => g.log.length;
+test('Oh Hell: a point for every trick, and 10 more if the bid is exactly right', () => { const g = table('ohhell', ['2h', '3h', '4h', 'Ah'], { trump: 0, bids: [0, 1, 2, 3], won: [0, 3, 2, 1] }); [2, 3, 4, 'A'].forEach(r => play(g, { play: parseCard(`${r}h`) })); assert.deepEqual(g.result.gain, [10, 3, 12, 2]); });
+test('Oh Hell: with all cards dealt there are no trumps', () => { const g = createGame('ohhell', { seed: 1, options: { cards: 13 } }); assert.equal(g.up, null); assert.equal(g.trump, null); assert.equal(trickWinner(cards('2c Ad Kc As').map((card, seat) => ({ seat, card })), g.trump), 2); });

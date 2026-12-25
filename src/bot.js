@@ -33,7 +33,7 @@ function guessBid(g, hand, random) {
   }
   const n = sizeOf(g), rest = 52 - hand.length, share = (g.n - 1) * n / rest; let sum = 0; // share: how many of the unseen cards are in play at all
   [0, 1, 2, 3].forEach(s => { const suit = hand.filter(c => suitOf(c) === s), trump = s === g.trump; suit.forEach(c => { const above = 13 - height(c) - suit.filter(d => height(d) > height(c)).length; sum += (trump ? 1 : 0.86 - Math.max(0, suit.length - 3) * 0.13) * (1 - share / (g.n - 1)) ** above * (trump || above < 4 ? 1 : 0.5) + (trump && above > 2 ? 0.28 : 0); }); });
-  if (g.kind === 'judgement') sum *= 0.42 + 0.03 * n; // measured: with few cards, most high ones are beaten by trumps
+  if (GAMES[g.kind].exact) sum *= 0.42 + 0.03 * n; // measured: with few cards, most high ones are beaten by trumps
   let b = Math.round(sum + (random() - 0.5) * 0.4 - (g.kind === 'callbreak' ? 0.35 : 0)); const l = legalMoves(g).map(m => m.bid); b = Math.min(Math.max(b, l[0]), l[l.length - 1]); return l.includes(b) ? b : l.includes(b - 1) ? b - 1 : b + 1;
 }
 // Spades, for two: win what the two of you need, then stay low, and look after a nil
@@ -59,10 +59,10 @@ function spadesCard(g, cards, i) {
 }
 function card(g, cards, i) {
   if (cards.length === 1) return cards[0];
-  const need = g.kind === 'judgement' ? g.bids[i] - g.won[i] : 1, out = suit => g.plays.filter(p => suitOf(p.card) === suit).length, plain = cards.filter(c => suitOf(c) !== g.trump);
+  const need = GAMES[g.kind].exact ? g.bids[i] - g.won[i] : 1, out = suit => g.plays.filter(p => suitOf(p.card) === suit).length, plain = cards.filter(c => suitOf(c) !== g.trump);
   const safe = l => { const x = g.kind === 'mendikot' ? l.filter(c => height(c) !== 9) : l; return x.length ? x : l; }; // tens are what it's all about in Mendikot
   if (!g.trick.length) {
-    if (need > 0) { const boss = cards.filter(c => height(c) === 13 || (height(c) === 12 && out(suitOf(c)) > 3)); return boss.length ? boss.find(c => suitOf(c) !== g.trump) ?? boss[0] : g.kind === 'judgement' && need >= cards.length ? high(cards) : low(safe(plain.length ? plain : cards)); }
+    if (need > 0) { const boss = cards.filter(c => height(c) === 13 || (height(c) === 12 && out(suitOf(c)) > 3)); return boss.length ? boss.find(c => suitOf(c) !== g.trump) ?? boss[0] : GAMES[g.kind].exact && need >= cards.length ? high(cards) : low(safe(plain.length ? plain : cards)); }
     return low(plain.length ? plain : cards);
   }
   const w = trickWinner(g.trick, g.trump), top = g.trick.find(p => p.seat === w).card, led = suitOf(g.trick[0].card), lastOne = g.trick.length === g.n - 1, follows = suitOf(cards[0]) === led && cards.every(c => suitOf(c) === led);
@@ -84,7 +84,7 @@ function imagine(v, memory, random) {
   const g = { ...v, hands: [], stock: [], moves: null, log: null, trick: v.trick.slice(), won: v.won.slice(), tens: v.tens.slice(), bids: v.bids.slice(), scores: v.scores.slice(), queue: v.queue.slice(), ...(v.bags && { bags: v.bags.slice() }), plays: v.plays.slice(), passed: v.passed.slice(), voids: v.voids.map(x => x.slice()) }, me = v.seat, known = Array.from({ length: v.n }, () => []), played = new Set(v.plays.map(p => p.card));
   const at = {}; v.passed.forEach(p => { at[p.card] = p.to; }); // a card we gave away is still there, unless it came back
   Object.keys(at).forEach(c => { const s = at[c]; if (s !== me && !played.has(+c) && known[s].length < v.count[s]) known[s].push(+c); });
-  const gone = new Set([...v.hands[me], ...played, ...known.flat()]), unseen = deckOf(v.kind).filter(c => !gone.has(c));
+  const gone = new Set([...v.hands[me], ...played, ...known.flat(), v.up ?? -1]), unseen = deckOf(v.kind).filter(c => !gone.has(c));
   for (let k = 0; ; k++) {
     shuffle(unseen, random); const pool = unseen.slice(), hands = v.count.map((_, s) => (s === me ? v.hands[me].slice() : known[s].slice())); let ok = true;
     const order = v.count.map((_, s) => s).filter(s => s !== me).sort((a, b) => v.voids[b].filter(Boolean).length - v.voids[a].filter(Boolean).length);

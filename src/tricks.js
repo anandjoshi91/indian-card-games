@@ -1,5 +1,5 @@
-// Trick games: 'judgement' (Kachuful), 'callbreak', 'teendopaanch' (2-3-5) and 'mendikot' from India, and 'spades' from the USA.
-// The rules, with their sources, are in RULES.md. A game is plain data: JSON.stringify saves it. Seats go round from 0; you decide on
+// Trick games: 'judgement' (Kachuful), 'callbreak', 'teendopaanch' (2-3-5) and 'mendikot' from India, and 'ohhell' and 'spades' from the USA and
+// Britain. The rules, with their sources, are in RULES.md. A game is plain data: JSON.stringify saves it. Seats go round from 0; you decide on
 // which side of the table seat 1 sits (at home it's usually the right).
 //
 //   const g = createGame('callbreak', { seed: 42 });   legalMoves(g)   play(g, move)   viewOf(g, seat)   isOver(g)   winners(g)
@@ -10,7 +10,8 @@ import { suitOf, height, randomFrom, shuffle, sortHand } from './cards.js';
 
 const FULL = Array.from({ length: 52 }, (_, i) => i), SHORT = FULL.filter(c => height(c) >= 7 || c === 6 || c === 19); // 2-3-5: from the 8 up, and the 7 of spades and hearts
 export const GAMES = {
-  judgement: { players: 4, options: { players: 4, cards: 7, back: false }, bids: true, cycle: [0, 2, 3, 1] }, // kari, chukat, falli, lal
+  judgement: { players: 4, options: { players: 4, cards: 7, back: false }, bids: true, exact: true, cycle: [0, 2, 3, 1] }, // kari, chukat, falli, lal
+  ohhell: { players: 4, options: { players: 4, cards: 7, back: true }, bids: true, exact: true, turn: true }, // turn: a card turned up makes trumps
   callbreak: { players: 4, options: { rounds: 5 }, bids: true, beat: true },
   teendopaanch: { players: 3, options: { rounds: 6 }, choose: true },
   mendikot: { players: 4, options: { to: 5, trump: 'cut' }, teams: true }, // trump: 'cut' or 'choose'
@@ -21,14 +22,14 @@ export const partnerOf = seat => (seat + 2) % 4;
 
 export function createGame(kind, { seed = Math.floor(Math.random() * 1e9), options = {} } = {}) {
   const rule = GAMES[kind]; if (!rule) throw new Error(`Unknown game: ${kind}`);
-  const opt = { ...rule.options, ...options }, n = kind === 'judgement' ? opt.players : rule.players;
-  if (kind === 'judgement' && !(n >= 3 && n <= 6 && opt.cards >= 1 && opt.cards * n <= 52)) throw new Error('Judgement needs 3 to 6 players and enough cards for all');
+  const opt = { ...rule.options, ...options }, n = rule.exact ? opt.players : rule.players;
+  if (rule.exact && !(n >= 3 && n <= 6 && opt.cards >= 1 && opt.cards * n <= 52)) throw new Error('This game needs 3 to 6 players and enough cards for all');
   const g = { v: 1, kind, n, seed, opt, round: 0, dealer: Math.floor(randomFrom(seed ^ 0x5bd1e995)() * n), phase: '', turn: 0, hands: [], stock: [], trick: [], trump: null, won: [], tens: [], bids: [], scores: Array(n).fill(0), debt: null, queue: [], pulled: null, passed: [], plays: [], voids: [], last: null, result: null, log: [], moves: [] };
-  if (rule.teams) g.scores = [0, 0]; if (kind === 'spades') g.bags = [0, 0];
+  if (rule.teams) g.scores = [0, 0]; if (kind === 'spades') g.bags = [0, 0]; if (rule.turn) g.up = null;
   deal(g); return g;
 }
-export const sizeOf = (g, round = g.round) => (g.kind === 'judgement' ? (round < g.opt.cards ? g.opt.cards - round : round - g.opt.cards + 2) : g.kind === 'teendopaanch' ? 10 : 13);
-export const roundsOf = g => (g.kind === 'judgement' ? (g.opt.back ? g.opt.cards * 2 - 1 : g.opt.cards) : g.opt.rounds || Infinity);
+export const sizeOf = (g, round = g.round) => (GAMES[g.kind].exact ? (round < g.opt.cards ? g.opt.cards - round : round - g.opt.cards + 2) : g.kind === 'teendopaanch' ? 10 : 13);
+export const roundsOf = g => (GAMES[g.kind].exact ? (g.opt.back ? g.opt.cards * 2 - 1 : g.opt.cards) : g.opt.rounds || Infinity);
 
 function deal(g) {
   const { kind, n } = g, size = sizeOf(g), first = (g.dealer + 1) % n; let deck;
@@ -40,6 +41,7 @@ function deal(g) {
   g.stock = [];
   g.trick = []; g.won = Array(n).fill(0); g.tens = [0, 0]; g.bids = Array(n).fill(null); g.queue = []; g.pulled = null; g.passed = []; g.plays = []; g.voids = Array.from({ length: n }, () => [false, false, false, false]); g.last = null; g.result = null;
   g.turn = first; g.trump = kind === 'judgement' ? GAMES.judgement.cycle[g.round % 4] : kind === 'callbreak' || kind === 'spades' ? 0 : null;
+  if (GAMES[kind].turn) { g.up = deck[n * size] ?? null; g.trump = g.up === null ? null : suitOf(g.up); } // no card left: no trumps
   if (kind === 'teendopaanch' || (kind === 'mendikot' && g.opt.trump === 'choose')) { g.phase = 'trump'; g.stock = g.hands.map(h => h.splice(5)); } else g.phase = GAMES[kind].bids ? 'bid' : 'play';
   g.hands.forEach(sortHand);
 }
@@ -114,6 +116,7 @@ export function apply(g, m) { // for the computer players' trial games: no check
 function finish(g) { // the round is over: points, and whether that was the game
   const { kind, n } = g; let gain;
   if (kind === 'judgement') gain = g.bids.map((b, i) => (g.won[i] === b ? 10 + b : 0));
+  else if (kind === 'ohhell') gain = g.bids.map((b, i) => g.won[i] + (g.won[i] === b ? 10 : 0));
   else if (kind === 'callbreak') gain = g.bids.map((b, i) => (g.won[i] < b ? -b : Math.round(b * 10 + (g.won[i] - b)) / 10));
   else if (kind === 'teendopaanch') { gain = g.won.slice(); g.debt = g.won.map((w, i) => w - quotaOf(g, i)); }
   const r = { gain, won: g.won.slice() };
