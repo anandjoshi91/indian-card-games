@@ -23,7 +23,7 @@ Four players in two teams, partners opposite each other, 13 cards each. The **te
 ## Judgement (Kachuful, Oh Hell): `judgement`
 Three to six players, everybody for themselves. Say how many tricks you will win, then win exactly that many.
 - **Rounds:** 7 cards each, then 6, down to 1 (`cards`, and `back: true` to climb up again).
-- **Trumps** go round: spades, diamonds, clubs, hearts. That's what the name says: **ka**ri, **chu**kat, **fu**lli, **l**al.
+- **Trumps** go round: spades, diamonds, clubs, hearts. That's what the name says: **ka**ri, **chu**kat, **f**alli, **l**al.
 - **Bids:** from the player after the dealer. The dealer comes last and may not make the bids add up to the number of tricks, so somebody is always wrong.
 - **Points:** 10 plus your bid if you're exactly right, otherwise nothing.
 - Sources: [Pagat](https://www.pagat.com/exact/ohhell.html), [Taash](https://taash.techkarmic.com/games/judgement), [Kachuful](https://kachufull.vercel.app/how-to-play).
