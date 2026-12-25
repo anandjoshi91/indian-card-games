@@ -1,6 +1,6 @@
 # indian-card-games
 
-The rules of seven Indian card games and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break**, **Mongoose**, **Gulam Chor** and **Badam Saat (Sevens)**. Plain JavaScript, no dependencies, runs in the browser and in Node.
+The rules of seven Indian card games (and their Western twins, starting with **Old Maid**) and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break**, **Mongoose**, **Gulam Chor** and **Badam Saat (Sevens)**. Plain JavaScript, no dependencies, runs in the browser and in Node.
 
 ```js
 import { createGame, play, viewOf, isOver, winners, createBot } from 'indian-card-games';
@@ -39,6 +39,8 @@ while (!hasChor(g)) draw(g, Math.floor(Math.random() * g.hands[sourceOf(g)].leng
 
 It is all luck, so there is no computer player: any place in the other hand is as good as the next. `mixHand(g, seat)` shuffles a hand before somebody draws from it.
 
+**Old Maid** is the same game with a queen: `createOldMaid({ players: 4, seed: 7 })`, and the rest as above. `createGulamChor({ out: card })` leaves out any card you like, such as a jack of spades for Black Peter.
+
 ## Badam Saat
 
 ```js
@@ -71,4 +73,4 @@ How often one of them wins against the others (in brackets the fair share):
 
 **No cheating.** A player gets a view without any hidden card in it, and a test proves that it decides the same whatever the others hold.
 
-`npm test` runs 50 tests in about 20 seconds. MIT licence. Made for [onlinequicktool.com](https://onlinequicktool.com/games/).
+`npm test` runs 52 tests in about 20 seconds. MIT licence. Made for [onlinequicktool.com](https://onlinequicktool.com/games/).

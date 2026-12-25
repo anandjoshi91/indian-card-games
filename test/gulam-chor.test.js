@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { createGulamChor, putPair, putAllPairs, pairsIn, sourceOf, draw, mixHand, hasChor, saveGulamChor, loadGulamChor, parseCard, randomFrom, rankOf, JACK, OUT } from '../src/index.js';
+import { createOldMaid, OUT_QUEEN, createGulamChor, putPair, putAllPairs, pairsIn, sourceOf, draw, mixHand, hasChor, saveGulamChor, loadGulamChor, parseCard, randomFrom, rankOf, JACK, OUT } from '../src/index.js';
 const cards = t => (t ? t.split(' ').map(parseCard) : []);
 const table = (hands, extra = {}) => Object.assign(createGulamChor({ players: hands.length, seed: 1 }), { hands: hands.map(cards), phase: 'draw', turn: 0 }, extra);
 test('51 cards with three jacks are dealt, nobody more than one ahead', () => { for (let n = 2; n <= 8; n++) { const g = createGulamChor({ players: n, seed: n }), c = g.hands.map(h => h.length), all = g.hands.flat(); assert.equal(new Set(all).size, 51); assert.ok(!all.includes(OUT)); assert.equal(all.filter(x => rankOf(x) === JACK).length, 3); assert.ok(Math.max(...c) - Math.min(...c) <= 1); } });
@@ -16,3 +16,8 @@ test('whole games end with one jack, no card is lost, and a saved game comes bac
   ['x', '{}', '{"players":4,"seed":1,"moves":[["d",0]]}', '{"players":4,"seed":1,"moves":[["z",0]]}', '{"players":99,"seed":1,"moves":[]}'].forEach(t => assert.equal(loadGulamChor(t), null));
 });
 test('it is fair: everybody is the chor about equally often', () => { const n = 4, c = Array(n).fill(0); for (let s = 0; s < 4000; s++) { const g = createGulamChor({ players: n, seed: s }), r = randomFrom(s + 9); for (let i = 0; i < n; i++) if (g.phase === 'pairs') putAllPairs(g, i); while (!hasChor(g)) draw(g, Math.floor(r() * g.hands[sourceOf(g)].length)); c[g.chor]++; } c.forEach(x => assert.ok(Math.abs(x / 4000 - 0.25) < 0.035, String(c))); });
+test('Old Maid: a queen stays out, and the last queen is left', () => {
+  for (let n = 2; n <= 8; n++) for (let s = 0; s < 60; s++) { const g = createOldMaid({ players: n, seed: s }), r = randomFrom(s + 5), all = g.hands.flat(); assert.equal(all.length, 51); assert.ok(!all.includes(OUT_QUEEN)); assert.equal(all.filter(c => rankOf(c) === 11).length, 3); assert.equal(all.filter(c => rankOf(c) === JACK).length, 4); assert.equal(g.odd, 11);
+    for (let i = 0; i < n; i++) if (g.phase === 'pairs') putAllPairs(g, i); while (!hasChor(g)) draw(g, Math.floor(r() * g.hands[sourceOf(g)].length)); assert.equal(rankOf(g.hands[g.chor][0]), 11); assert.deepEqual(loadGulamChor(saveGulamChor(g)), g); }
+});
+test('any card can stay out, but it has to be a card; games saved before still open', () => { const g = createGulamChor({ players: 3, seed: 2, out: 10 }); assert.ok(!g.hands.flat().includes(10)); assert.equal(g.odd, 10); [-1, 52, 1.5, 'x'].forEach(out => assert.throws(() => createGulamChor({ out }))); assert.equal(loadGulamChor('{"v":1,"players":4,"seed":9,"moves":[]}').out, OUT); });

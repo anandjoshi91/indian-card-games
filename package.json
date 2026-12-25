@@ -1,7 +1,7 @@
 {
   "name": "indian-card-games",
-  "version": "0.3.0",
-  "description": "Rules and computer players for 2-3-5 (Do Teen Paanch), Mendikot, Judgement (Kachuful), Call Break, Mongoose, Gulam Chor and Badam Saat. No dependencies.",
+  "version": "0.4.0",
+  "description": "Rules and computer players for 2-3-5 (Do Teen Paanch), Mendikot, Judgement (Kachuful), Call Break, Mongoose, Gulam Chor, Old Maid and Badam Saat. No dependencies.",
   "keywords": ["card game", "indian card games", "2-3-5", "teen do paanch", "mendikot", "mendicot", "judgement", "kachuful", "oh hell", "call break", "callbreak", "mongoose", "gulam chor", "badam saat", "badam satti", "sevens", "fan tan", "old maid", "trick taking", "game ai", "bot"],
   "license": "MIT",
   "author": "Anand Joshi",

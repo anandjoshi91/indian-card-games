@@ -52,6 +52,7 @@ Two to eight players, best with three to five.
 - **Safe:** whoever has no cards left is out of danger and is passed over.
 - **The chor:** two of the three jacks find each other in the end. Whoever is left with the last one is the chor, and the game is over.
 - Sources: Anand Joshi, who plays it at home, and [Pagat on Old Maid](https://www.pagat.com/passing/oldmaid.html), where a jack is the odd card in some countries. Some families only allow pairs of the same colour; ours doesn't.
+- **Old Maid** (`createOldMaid`): the same with a queen. The queen of clubs stays out, and whoever is left with the last queen is the Old Maid. Source: [Pagat](https://www.pagat.com/passing/oldmaid.html).
 
 ## Badam Saat (the seven of hearts, Badam Satti, Sevens, Fan Tan): `createBadamSaat`
 Four players by default, three to eight are possible. All 52 cards are dealt.

@@ -2,15 +2,18 @@
 // puts down their pairs (two cards of the same rank, any suits). Then the players take turns drawing a hidden card from
 // the player before them, and put it down if it makes a pair. Without cards you are safe; whoever is left with the last
 // jack is the chor.
+// Old Maid is the same game with a queen: createOldMaid(…), or { out: card } for any other card that stays out (g.odd is its rank).
 //   const g = createGulamChor({ players: 4, seed: 42 });   putPair(g, seat, a, b) or putAllPairs(g, seat) for everybody,
 //   then while (!hasChor(g)) draw(g, index)   index: a place in the hand of sourceOf(g); g.last says what happened
 import { rankOf, randomFrom, shuffle } from './cards.js';
 
-export const OUT = 49, JACK = 10; // the jack of clubs stays out
-export function createGulamChor({ players = 4, seed = Math.floor(Math.random() * 1e9) } = {}) {
+export const OUT = 49, JACK = 10, OUT_QUEEN = 50; // the jack of clubs stays out; in Old Maid the queen of clubs
+export const createOldMaid = (setup = {}) => createGulamChor({ ...setup, out: OUT_QUEEN });
+export function createGulamChor({ players = 4, seed = Math.floor(Math.random() * 1e9), out = OUT } = {}) {
+  if (!Number.isInteger(out) || out < 0 || out > 51) throw new Error('No such card');
   if (!(players >= 2 && players <= 8)) throw new Error('Gulam Chor needs 2 to 8 players');
-  const random = randomFrom(seed), deck = shuffle(Array.from({ length: 52 }, (_, c) => c).filter(c => c !== OUT), random), first = Math.floor(random() * players);
-  const g = { v: 1, kind: 'gulamchor', n: players, seed, phase: 'pairs', hands: Array.from({ length: players }, () => []), pile: [], safe: [], turn: first, last: null, chor: null, mixed: 0, moves: [] };
+  const random = randomFrom(seed), deck = shuffle(Array.from({ length: 52 }, (_, c) => c).filter(c => c !== out), random), first = Math.floor(random() * players);
+  const g = { v: 1, kind: 'gulamchor', n: players, seed, out, odd: rankOf(out), phase: 'pairs', hands: Array.from({ length: players }, () => []), pile: [], safe: [], turn: first, last: null, chor: null, mixed: 0, moves: [] };
   deck.forEach((c, i) => g.hands[(first + i) % players].push(c)); return g;
 }
 export const hasChor = g => g.chor !== null;
@@ -38,7 +41,7 @@ export function draw(g, index) { // changes g; g.last: { by, from, card, index, 
   if (mate !== undefined) down(g, by, mate, card); else g.hands[by].splice(Math.floor(random(g)() * (g.hands[by].length + 1)), 0, card);
   g.last = { by, from, card, index, pair: mate === undefined ? null : [mate, card], safe: settle(g) }; if (!hasChor(g)) g.turn = after(g, by, 1); return g;
 }
-export const saveGulamChor = g => JSON.stringify({ v: 1, players: g.n, seed: g.seed, moves: g.moves });
+export const saveGulamChor = g => JSON.stringify({ v: 1, players: g.n, seed: g.seed, ...(g.out === OUT ? {} : { out: g.out }), moves: g.moves });
 export function loadGulamChor(text) {
   try { const d = JSON.parse(text), g = createGulamChor(d); d.moves.forEach(([m, ...x]) => ({ p: putPair, a: putAllPairs, m: mixHand, d: draw })[m](g, ...x)); return g; } catch (e) { return null; }
 }
