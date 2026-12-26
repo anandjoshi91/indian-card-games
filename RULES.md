@@ -89,3 +89,15 @@ Two to six players, best with three to five.
 - **No cards left:** you take five new ones from the pond, or what is left there. With an empty pond nobody fishes any more, and players without cards are passed over.
 - **The end:** all 13 books are made, and the most books win. Ties are shared.
 - Sources: [Pagat](https://www.pagat.com/quartet/gofish.html) and [Bicycle](https://bicyclecards.com/how-to-play/go-fish/). Pagat deals five cards to three players and ends the basic game when somebody runs out of cards or the pond is empty; playing on with new cards until all books are made is its variant. In Bicycle's rules any fourth card gives another turn.
+
+## Indian Rummy with 13 cards: `createIndianRummy`
+Two to four players, two packs and two printed jokers (106 cards).
+- **The deal:** 13 cards each, one card face up for the open pile, and one more turned up beside the closed pile: all cards of its rank are jokers, together with the printed ones. (If that card would be a printed joker, the next one is taken.)
+- **Your turn:** take the top card of the closed or the open pile, then throw one card, but not the one you have just taken from the open pile. A joker may be taken from the open pile only as the very first card of the round. An empty closed pile is made again from the open one.
+- **Sequences:** three or more cards in a row in one suit; the ace goes before the 2 or after the king. **Pure** means without a joker, but a joker in its own place counts as itself.
+- **Sets:** three or four cards of a rank in different suits; the same card twice is not allowed.
+- **Declaring:** 13 cards in sequences and sets, with at least two sequences, one of them pure, and the 14th card put down. Our engine doesn't let you declare a hand that isn't finished; at many tables that costs 80 points.
+- **The points:** the winner has none. The others count ace, king, queen, jack and 10 as 10, other cards their number, jokers nothing: all cards without a pure sequence, everything but the pure one without a second sequence, otherwise the loose cards. 80 at most.
+- **Dropping:** at the start of your turn, 20 points before your first card and 40 later. If all others drop, the last one wins.
+- **The winner:** the lowest score after all rounds.
+- Sources: [Octro's tutorial](https://rummy.octro.com/tutorial), [Wikipedia](https://en.wikipedia.org/wiki/Indian_rummy), [Rummy Global](https://rummy-global.pages.dev/how-to-play) and [FlickOnClick](https://www.flickonclick.com/indian-rummy-rules-guide-for-beginners/), which agree on the main points. They differ in the number of packs and jokers, and Octro wants four cards in one of the two sequences. The rules for jokers in the open pile and for an empty closed pile are common practice; the sources don't settle them.

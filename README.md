@@ -1,6 +1,6 @@
 # indian-card-games
 
-The rules of seven Indian card games (and their Western twins, **Old Maid**, **Spades**, **Oh Hell** and **Sevens**, and the American **Go Fish**) and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break**, **Mongoose**, **Gulam Chor** and **Badam Saat (Sevens)**. Plain JavaScript, no dependencies, runs in the browser and in Node.
+The rules of seven Indian card games (and their Western twins, **Old Maid**, **Spades**, **Oh Hell** and **Sevens**, and the American **Go Fish**) and **Indian Rummy** with 13 cards, and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break**, **Mongoose**, **Gulam Chor** and **Badam Saat (Sevens)**. Plain JavaScript, no dependencies, runs in the browser and in Node.
 
 ```js
 import { createGame, play, viewOf, isOver, winners, createBot } from 'indian-card-games';
@@ -64,6 +64,17 @@ console.log(g.books, goFishWinners(g));                                         
 ```
 
 `g.known` and `g.maybe` hold what everybody could have heard: who must have which cards, and who may have more. `easy` forgets nearly all of it, `medium` remembers a third and `hard` everything. Among three easy players (fair share 25%), `medium` wins about 50% of the games and `hard` 75%. With two players it is mostly luck. `goFishOdds(view, player, rank)` tells how likely a "yes" is.
+
+## Indian Rummy
+
+```js
+import { createIndianRummy, rummyPlay, nextRummyRound, rummyView, rummyBot, rummyLayout, rummyWinners } from 'indian-card-games';
+const g = createIndianRummy({ players: 3, seed: 7, rounds: 3 }), bot = rummyBot('medium');  // 2 to 4 players
+while (g.phase !== 'over') g.phase === 'round' ? nextRummyRound(g) : rummyPlay(g, bot(rummyView(g, g.turn)));
+console.log(g.scores, rummyWinners(g));                                                    // the lowest score wins
+```
+
+A move is `{ take: 'closed' | 'open' }`, then `{ throw: card }` or `{ declare: card }`; `{ drop: true }` gives up. Cards go from 0 to 105: two packs (`c % 52` is the face) and two printed jokers. `rummyLayout(hand, wild)` finds the best way to lay a hand out in sequences and sets, with jokers, in well under a millisecond; `rummyPoints` says what a hand costs. Among medium players (fair share 33%), an `easy` one wins about 26% of the rounds and a `hard` one 41%. `hard` goes through all cards that may still come and takes a few hundredths of a second.
 
 ## The computer players
 
