@@ -1,6 +1,6 @@
 # indian-card-games
 
-The rules of seven Indian card games (and their Western twins, **Old Maid**, **Spades**, **Oh Hell** and **Sevens**, **Whist**, **Euchre**, **Go Fish** and **Rummy**) and **Indian Rummy** with 13 cards, and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break**, **Mongoose**, **Gulam Chor** and **Badam Saat (Sevens)**. Plain JavaScript, no dependencies, runs in the browser and in Node.
+The rules of seven Indian card games (and their Western twins, **Old Maid**, **Spades**, **Oh Hell** and **Sevens**, **Whist**, **Euchre**, **Go Fish**, **Bluff** and **Rummy**) and **Indian Rummy** with 13 cards, and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break**, **Mongoose**, **Gulam Chor** and **Badam Saat (Sevens)**. Plain JavaScript, no dependencies, runs in the browser and in Node.
 
 ```js
 import { createGame, play, viewOf, isOver, winners, createBot } from 'indian-card-games';
@@ -64,6 +64,17 @@ console.log(g.books, goFishWinners(g));                                         
 ```
 
 `g.known` and `g.maybe` hold what everybody could have heard: who must have which cards, and who may have more. `easy` forgets nearly all of it, `medium` remembers a third and `hard` everything. Among three easy players (fair share 25%), `medium` wins about 50% of the games and `hard` 75%. With two players it is mostly luck. `goFishOdds(view, player, rank)` tells how likely a "yes" is.
+
+## Bluff
+
+```js
+import { createBluff, playBluff, bluffView, bluffBot } from 'indian-card-games';
+const g = createBluff({ players: 4, seed: 7, rule: 'same' }), bot = bluffBot('medium');    // 2 to 6 players; rule 'up' is Cheat, where the rank moves on
+while (g.phase !== 'over') playBluff(g, bot(bluffView(g)));                                // plays, doubts and passes, whoever it is
+console.log('first without cards:', g.winner);
+```
+
+`g.last` says what happened, also who was wrong after a doubt. Among medium players (fair share 25%), `hard` wins about 40% of the games. `lieOdds(view)` tells how likely the last claim is a lie.
 
 ## Indian Rummy
 

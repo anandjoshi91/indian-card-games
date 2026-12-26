@@ -129,3 +129,12 @@ Four players in two partnerships, 24 cards from the 9 up, five each, and one car
 - **The play:** the player after the dealer leads, or the next one if that player sits out.
 - **The points:** the makers get 1 for three or four tricks, 2 for all five, 4 for all five alone. With fewer than three they are euchred, and the others get 2. The first team with 10 wins.
 - Source: [Pagat](https://www.pagat.com/euchre/euchre.html). There, a lone player's left neighbour leads; leading from the dealer's left is as common in the USA. Defenders can't go alone here.
+
+## Bluff (Cheat, I Doubt It): `createBluff`
+Two to six players, all cards dealt.
+- **Your turn:** put one to four cards face down on the pile and say what they are. You may lie about it.
+- **Doubt:** everybody is asked, the next player last. If somebody doubts, the cards just played are turned over. If they aren't all what was said, whoever played them takes the pile, otherwise whoever doubted.
+- **One rank** (`rule: 'same'`, Bluff as in India): the leader names any rank, and the others add "cards of that rank" or pass. A player who has passed may join in again later. When all others have passed, the pile is put aside, closed, and the last one who played leads again. After a doubt, whoever was right leads.
+- **Moving ranks** (`rule: 'up'`, Cheat): aces first, then 2s and so on, one rank further with every turn, whether somebody played or passed. After a doubt it goes on with the next player.
+- **The end:** the first player without cards wins, if the last cards were true or nobody doubted them.
+- Sources: [Pagat on I Doubt It](https://www.pagat.com/beating/doubt.html) with the Bluff of West Bengal, [Pagat on Cheat](https://www.pagat.com/beating/cheat.html) and [GameYantra](https://gameyantra.com/games/bluff/). In Pagat's Cheat you can't pass; with passing, as at GameYantra, games don't go round in circles. In West Bengal a player who has passed is out until the pile is gone.
