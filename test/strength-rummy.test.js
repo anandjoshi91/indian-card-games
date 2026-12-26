@@ -1,0 +1,3 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { createRummy, playRummy, westernView, westernBot, randomFrom } from '../src/index.js';
+const share = (a, b, N) => { let w = 0; for (let s = 0; s < N; s++) { const g = createRummy({ players: 3, seed: s, target: 0 }), r = randomFrom(s + 1), me = s % 3, B = [0, 1, 2].map(i => westernBot(i === me ? a : b)); while (g.phase !== 'over') playRummy(g, B[g.turn](westernView(g, g.turn), r)); if (g.results[0].winner === me) w++; } return w / N; };
+test('Rummy: better players win more rounds', () => { const m = share('medium', 'easy', 1500), h = share('hard', 'medium', 1500); console.log(`medium among easy ${m.toFixed(2)}, hard among medium ${h.toFixed(2)}`); assert.ok(m > 0.38); assert.ok(h > 0.38); });

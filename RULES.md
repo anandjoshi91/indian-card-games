@@ -101,3 +101,14 @@ Two to four players, two packs and two printed jokers (106 cards).
 - **Dropping:** at the start of your turn, 20 points before your first card and 40 later. If all others drop, the last one wins.
 - **The winner:** the lowest score after all rounds.
 - Sources: [Octro's tutorial](https://rummy.octro.com/tutorial), [Wikipedia](https://en.wikipedia.org/wiki/Indian_rummy), [Rummy Global](https://rummy-global.pages.dev/how-to-play) and [FlickOnClick](https://www.flickonclick.com/indian-rummy-rules-guide-for-beginners/), which agree on the main points. They differ in the number of packs and jokers, and Octro wants four cards in one of the two sequences. The rules for jokers in the open pile and for an empty closed pile are common practice; the sources don't settle them.
+
+## Rummy, the basic Western game: `createRummy`
+Two to four players and one pack. Two players get ten cards, three or four get seven.
+- **Your turn:** take the top card of the closed or the open pile, lay down sets and runs if you like, add cards to anything on the table, and throw one card (not the one just taken from the open pile).
+- **Sets** are three or four cards of a rank, **runs** three or more in a row in one suit. The ace is low.
+- **Laying down:** as many sets and runs in a turn as you have, and you may add to the others' cards without having laid down anything yourself.
+- **Going out:** no cards left, by throwing, adding or laying down the last one; a last throw isn't needed.
+- **The points:** the winner gets the cards of all the others: jack, queen and king 10, ace 1, other cards their number. **Going rummy,** all cards in one turn with nothing laid down before, counts twice.
+- **An empty closed pile** is made again from the shuffled open one, three times at most. If it runs out again nobody has gone out, and the lowest hand gets the difference to each of the others.
+- **The winner:** the first to reach the target (100 by default), or a single round.
+- Sources: [Pagat](https://www.pagat.com/rummy/rummy.html) and [Bicycle](https://bicyclecards.com/how-to-play/rummy-rum/). Pagat's basic game allows one set or run in a turn and turns the open pile over without shuffling; both of our choices are listed there as common. Pagat calls the double score a house rule, Bicycle a rule.

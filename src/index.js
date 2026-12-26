@@ -6,3 +6,4 @@ export { createGulamChor, createOldMaid, putPair, putAllPairs, pairsIn, sourceOf
 export { createBadamSaat, createSevens, canPlay, openPlaces, playCard, pass, nextRound, badamWinners, badamView, badamBot, pointsIn, saveBadamSaat, loadBadamSaat, BADAM_LEVELS, OPENER } from './badam-saat.js';
 export { createGoFish, askable, ask, fish, goFishWinners, goFishView, goFishOdds, goFishBot, saveGoFish, loadGoFish, handSize, GO_FISH_LEVELS } from './go-fish.js';
 export { createIndianRummy, rummyPlay, nextRummyRound, rummyWinners, rummyView, rummyBot, rummyLayout, rummyPoints, rummyValue, meldKind, canDeclare, canTakeOpen, isRummyJoker, isPrintedJoker, saveIndianRummy, loadIndianRummy, RUMMY_LEVELS } from './indian-rummy.js';
+export { createRummy, playRummy, nextDeal, westernWinners, westernView, westernBot, setOrRun, fitsOn, bestMelds, cardPoints, handPoints, saveRummy, loadRummy, WESTERN_LEVELS } from './rummy.js';
