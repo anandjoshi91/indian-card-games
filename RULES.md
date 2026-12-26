@@ -112,3 +112,20 @@ Two to four players and one pack. Two players get ten cards, three or four get s
 - **An empty closed pile** is made again from the shuffled open one, three times at most. If it runs out again nobody has gone out, and the lowest hand gets the difference to each of the others.
 - **The winner:** the first to reach the target (100 by default), or a single round.
 - Sources: [Pagat](https://www.pagat.com/rummy/rummy.html) and [Bicycle](https://bicyclecards.com/how-to-play/rummy-rum/). Pagat's basic game allows one set or run in a turn and turns the open pile over without shuffling; both of our choices are listed there as common. Pagat calls the double score a house rule, Bicycle a rule.
+
+## Whist: `createGame('whist')`
+Four players in two partnerships, 13 cards each, the ace high.
+- **Trumps:** the suit of the dealer's last card, which everybody sees. It stays in the dealer's hand.
+- **The play:** the player after the dealer leads. Follow suit if you can, otherwise play anything. The highest trump wins, or else the highest card of the suit led.
+- **The points:** a point for each trick above six. The first team with 5 points wins (option `to`: 7 as in America, 10 for Long Whist).
+- Source: [Pagat](https://www.pagat.com/whist/whist.html). Honours (points for holding the top trumps) and the rubber of three games are left out.
+
+## Euchre: `createGame('euchre')`
+Four players in two partnerships, 24 cards from the 9 up, five each, and one card turned up.
+- **The bowers:** the jack of trumps is the highest card, the other jack of the same colour the second highest. It is a trump in every respect. Then ace, king, queen, 10, 9.
+- **First round:** one after the other says "order up", which makes the suit of the turned-up card trumps, or passes. The dealer takes that card and puts another one away.
+- **Second round,** if all have passed: name any other suit. If it comes back to the dealer, the dealer has to choose ("stick the dealer").
+- **Going alone:** whoever makes trumps may play without the partner, who puts the cards away. If that is the dealer, nobody takes the turned-up card.
+- **The play:** the player after the dealer leads, or the next one if that player sits out.
+- **The points:** the makers get 1 for three or four tricks, 2 for all five, 4 for all five alone. With fewer than three they are euchred, and the others get 2. The first team with 10 wins.
+- Source: [Pagat](https://www.pagat.com/euchre/euchre.html). There, a lone player's left neighbour leads; leading from the dealer's left is as common in the USA. Defenders can't go alone here.

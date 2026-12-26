@@ -1,11 +1,11 @@
 # indian-card-games
 
-The rules of seven Indian card games (and their Western twins, **Old Maid**, **Spades**, **Oh Hell** and **Sevens**, **Go Fish** and **Rummy**) and **Indian Rummy** with 13 cards, and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break**, **Mongoose**, **Gulam Chor** and **Badam Saat (Sevens)**. Plain JavaScript, no dependencies, runs in the browser and in Node.
+The rules of seven Indian card games (and their Western twins, **Old Maid**, **Spades**, **Oh Hell** and **Sevens**, **Whist**, **Euchre**, **Go Fish** and **Rummy**) and **Indian Rummy** with 13 cards, and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break**, **Mongoose**, **Gulam Chor** and **Badam Saat (Sevens)**. Plain JavaScript, no dependencies, runs in the browser and in Node.
 
 ```js
 import { createGame, play, viewOf, isOver, winners, createBot } from 'indian-card-games';
 
-const game = createGame('teendopaanch', { seed: 42 });        // or 'mendikot', 'judgement', 'callbreak'
+const game = createGame('teendopaanch', { seed: 42 });        // or 'mendikot', 'judgement', 'callbreak', 'spades', 'ohhell', 'whist', 'euchre'
 const bot = createBot('medium');                              // 'easy', 'medium' or 'hard'
 while (!isOver(game)) {
   const view = viewOf(game, game.turn);                       // only what this player may know

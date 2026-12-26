@@ -3,7 +3,7 @@
 //   medium  imagines the hidden cards a few times, plays every choice out in its head and takes the best on average
 //   hard    the same with many more tries, and remembers who has run out of a suit
 import { suitOf, height, shuffle } from './cards.js';
-import { GAMES, apply, legalMoves, playable, beats, trickWinner, deckOf, quotaOf, sizeOf, partnerOf } from './tricks.js';
+import { GAMES, apply, legalMoves, playable, beats, trickWinner, deckOf, quotaOf, sizeOf, partnerOf, suitIn, heightIn } from './tricks.js';
 
 export const LEVELS = { easy: null, medium: { tries: 14, memory: false }, hard: { tries: 70, memory: true } };
 const low = cards => cards.reduce((a, c) => (height(c) < height(a) ? c : a)), high = cards => cards.reduce((a, c) => (height(c) > height(a) ? c : a));
@@ -15,7 +15,37 @@ export function habit(g, random) {
   if (g.phase === 'trump') return { trump: [0, 1, 2, 3].map(s => [hand.filter(c => suitOf(c) === s).reduce((t, c) => t + 6 + height(c), 0), s]).sort((a, b) => b[0] - a[0])[0][1] };
   if (g.phase === 'pull') return { pull: Math.floor(random() * g.hands[g.queue[0].from].length) };
   if (g.phase === 'give') { const l = legalMoves(g).map(m => m.give), plain = l.filter(c => suitOf(c) !== g.trump); return { give: low(plain.length ? plain : l) }; }
-  return { play: (g.kind === 'spades' ? spadesCard : card)(g, playable(g, hand), i) };
+  if (g.phase === 'order' || g.phase === 'call') return euchreCall(g, hand, random);
+  if (g.phase === 'discard') return { discard: euchreDrop(hand, g.trump) };
+  return { play: (g.kind === 'spades' ? spadesCard : g.kind === 'whist' || g.kind === 'euchre' ? teamCard : card)(g, playable(g, hand), i) };
+}
+// Euchre: how many tricks a hand is good for with these trumps (when to call is measured over 200,000 deals)
+function euchreWorth(hand, trump) {
+  const H = c => heightIn('euchre', c, trump), of = c => suitIn('euchre', c, trump), t = hand.filter(c => of(c) === trump); let n = 0; t.forEach(c => { n += { 15: 1, 14: 0.9, 13: 0.75, 12: 0.62, 11: 0.52 }[H(c)] ?? 0.42; });
+  [0, 1, 2, 3].forEach(s => { if (s === trump) return; const l = hand.filter(c => of(c) === s); l.forEach(c => { if (H(c) === 13) n += l.length < 3 ? 0.6 : 0.4; else if (H(c) === 12 && l.length > 1) n += 0.15; }); if (!l.length && t.length) n += 0.18; }); return n;
+}
+function euchreDrop(hand, trump) { // the dealer's card to put away: a lonely low one, so that a suit is gone
+  const of = c => suitIn('euchre', c, trump), value = c => (of(c) === trump ? 100 : 0) + heightIn('euchre', c, trump) + (height(c) === 13 ? 20 : 0) + (hand.filter(d => of(d) === of(c)).length > 1 ? 3 : 0); return hand.reduce((a, c) => (value(c) < value(a) ? c : a));
+}
+export const CALLS = { order: 2.15, theirs: 0.45, call: 1.9, alone: 3.3 };
+function euchreCall(g, hand, random) {
+  const i = g.turn, noise = (random() - 0.5) * 0.2; if (g.phase === 'order') {
+    const t = suitOf(g.up); let w; if (i === g.dealer) { const six = [...hand, g.up], d = euchreDrop(six, t); w = euchreWorth(six.filter(c => c !== d), t); } else w = euchreWorth(hand, t) + (partnerOf(i) === g.dealer ? 0.3 : -CALLS.theirs); w += noise;
+    return w >= CALLS.alone ? { order: 'alone' } : w >= CALLS.order ? { order: 'up' } : { pass: true };
+  }
+  const [w, s] = [0, 1, 2, 3].filter(x => x !== suitOf(g.up)).map(x => [euchreWorth(hand, x), x]).sort((a, b) => b[0] - a[0])[0]; return w + noise >= CALLS.alone ? { alone: s } : w + noise >= CALLS.call || i === g.dealer ? { call: s } : { pass: true };
+}
+// Whist and Euchre, for two: win what you can cheaply, and leave the partner's trick alone
+function teamCard(g, cards, i) {
+  if (cards.length === 1) return cards[0]; const K = g.kind, T = g.trump, H = c => heightIn(K, c, T), of = c => suitIn(K, c, T), lo = l => l.reduce((a, c) => (H(c) + (of(c) === T ? 20 : 0) < H(a) + (of(a) === T ? 20 : 0) ? c : a)), hi = l => l.reduce((a, c) => (H(c) > H(a) ? c : a)), hand = g.hands[i], gone = new Set([...g.plays.map(p => p.card), ...hand]);
+  const boss = c => !deckOf(K).some(x => !gone.has(x) && of(x) === of(c) && H(x) > H(c)), plain = cards.filter(c => of(c) !== T);
+  if (!g.trick.length) {
+    const sure = plain.filter(c => boss(c) && !g.voids.some((v, s) => s % 2 !== i % 2 && v[of(c)])); if (sure.length) return sure[0]; const trumps = cards.filter(c => of(c) === T), mine = K === 'euchre' && g.maker % 2 === i % 2; if (trumps.length && (mine ? boss(hi(trumps)) || trumps.length > 2 : K === 'whist' && trumps.length > 4)) return hi(trumps);
+    if (!plain.length) return hi(cards); const long = plain.reduce((a, c) => { const n = hand.filter(d => of(d) === of(c)).length, m = hand.filter(d => of(d) === of(a)).length; return n > m || (n === m && H(c) < H(a)) ? c : a; }); return K === 'whist' ? lo(plain.filter(c => of(c) === of(long))) : hi(plain);
+  }
+  const w = trickWinner(g.trick, T, K), top = g.trick.find(p => p.seat === w).card, led = of(g.trick[0].card), left = (g.out == null ? 4 : 3) - g.trick.length - 1, wins = cards.filter(c => beats(c, top, T, K)), loses = cards.filter(c => !beats(c, top, T, K)), follows = cards.every(c => of(c) === led);
+  if (w === partnerOf(i) && (!left || boss(top) || (of(top) === T && led !== T) || H(top) > 11)) return lo(loses.length && follows ? loses : cards);
+  if (!wins.length) return lo(cards); if (!left || !follows) return lo(wins); if (g.trick.length === 1 && !boss(hi(wins))) return lo(loses.length ? loses : wins); return boss(hi(wins)) || g.trick.length > 1 ? hi(wins) : lo(loses.length ? loses : wins);
 }
 // Spades: how many tricks this hand wins on average (fitted to 4,000 deals), and how likely a nil is to go wrong (0 is safe)
 function spadesWorth(hand) {
@@ -84,19 +114,21 @@ function imagine(v, memory, random) {
   const g = { ...v, hands: [], stock: [], moves: null, log: null, trick: v.trick.slice(), won: v.won.slice(), tens: v.tens.slice(), bids: v.bids.slice(), scores: v.scores.slice(), queue: v.queue.slice(), ...(v.bags && { bags: v.bags.slice() }), plays: v.plays.slice(), passed: v.passed.slice(), voids: v.voids.map(x => x.slice()) }, me = v.seat, known = Array.from({ length: v.n }, () => []), played = new Set(v.plays.map(p => p.card));
   const at = {}; v.passed.forEach(p => { at[p.card] = p.to; }); // a card we gave away is still there, unless it came back
   Object.keys(at).forEach(c => { const s = at[c]; if (s !== me && !played.has(+c) && known[s].length < v.count[s]) known[s].push(+c); });
-  const gone = new Set([...v.hands[me], ...played, ...known.flat(), v.up ?? -1]), unseen = deckOf(v.kind).filter(c => !gone.has(c));
+  if (v.up != null && !played.has(v.up) && v.dealer !== me && (v.kind === 'whist' || (v.kind === 'euchre' && (v.phase === 'discard' || (v.trump === suitOf(v.up) && v.out !== v.dealer)))) && known[v.dealer].length < v.count[v.dealer]) known[v.dealer].push(v.up); // everybody saw the dealer take it
+  const gone = new Set([...v.hands[me], ...played, ...known.flat(), v.up ?? -1, v.buried ?? -1]), unseen = deckOf(v.kind).filter(c => !gone.has(c));
   for (let k = 0; ; k++) {
     shuffle(unseen, random); const pool = unseen.slice(), hands = v.count.map((_, s) => (s === me ? v.hands[me].slice() : known[s].slice())); let ok = true;
     const order = v.count.map((_, s) => s).filter(s => s !== me).sort((a, b) => v.voids[b].filter(Boolean).length - v.voids[a].filter(Boolean).length);
-    for (const s of order) for (let j = 0; hands[s].length < v.count[s]; ) { if (j >= pool.length) { ok = false; break; } if (memory && k < 25 && v.voids[s][suitOf(pool[j])]) { j++; continue; } hands[s].push(pool.splice(j, 1)[0]); }
+    for (const s of order) for (let j = 0; hands[s].length < v.count[s]; ) { if (j >= pool.length) { ok = false; break; } if (memory && k < 25 && v.voids[s][suitIn(v.kind, pool[j], v.trump)]) { j++; continue; } hands[s].push(pool.splice(j, 1)[0]); }
     if (!ok && k < 26) continue;
     g.hands = hands; if (v.left) g.stock = v.count.map(() => pool.splice(0, v.left)); return g;
   }
 }
-const copy = g => ({ ...g, hands: g.hands.map(h => h.slice()), stock: g.stock.map(h => h.slice()), trick: g.trick.slice(), won: g.won.slice(), tens: g.tens.slice(), bids: g.bids.slice(), scores: g.scores.slice(), queue: g.queue.slice(), ...(g.bags && { bags: g.bags.slice() }), plays: g.plays.slice(), passed: g.passed.slice(), voids: g.voids.map(x => x.slice()), log: [], debt: g.debt && g.debt.slice() });
+const copy = g => ({ ...g, hands: g.hands.map(h => h.slice()), stock: g.stock.map(h => h.slice()), trick: g.trick.slice(), won: g.won.slice(), tens: g.tens.slice(), bids: g.bids.slice(), scores: g.scores.slice(), queue: g.queue.slice(), ...(g.bags && { bags: g.bags.slice() }), plays: g.plays.slice(), passed: g.passed.slice(), voids: g.voids.map(x => x.slice()), log: [], aside: [], debt: g.debt && g.debt.slice() });
 function worth(g, i) { // what the finished round is worth to a player
   const r = g.result; if (g.kind === 'mendikot') return (r.team === i % 2 ? 1 : -1) * r.gain[r.team] + 0.03 * r.tricks[i % 2] + 0.12 * (r.tens[i % 2] - r.tens[1 - i % 2]);
   if (g.kind === 'spades') { const [us, they] = [i % 2, 1 - i % 2].map(t => r.sides[t].contract + r.sides[t].nil - 6 * r.sides[t].bags); return us - 0.8 * they; } // a bag gives 1 point now and costs about 10 later
+  if (g.kind === 'whist') return r.tricks[i % 2]; if (g.kind === 'euchre') return r.gain[i % 2] - r.gain[1 - i % 2] + 0.05 * r.tricks[i % 2];
   if (g.kind === 'teendopaanch') return g.won[i] + (g.won[i] >= quotaOf(g, i) ? 0.6 : 0);
   return r.gain[i] - r.gain.reduce((s, x, k) => s + (k === i ? 0 : x), 0) * 0.22 / (g.n - 1);
 }
@@ -114,6 +146,7 @@ export function createBot(level = 'medium', { ms } = {}) {
   if (!(level in LEVELS)) throw new Error(`Unknown level: ${level}`); const how = LEVELS[level];
   return (view, random = Math.random) => {
     if (view.legal.length === 1) return view.legal[0];
+    if (!how && view.phase === 'play' && (view.kind === 'whist' || view.kind === 'euchre') && random() < 0.18) return view.legal[Math.floor(random() * view.legal.length)]; // everybody slips now and then
     if (!how) return habit({ ...view, hands: view.count.map((c, s) => (s === view.seat ? view.hands[s] : Array(c).fill(0))) }, random);
     return think(view, view.kind === 'spades' && !how.memory ? { ...how, tries: how.tries * 2 } : how, random, ms)[0].move; // with a partner, 14 tries are no better than habits
   };
