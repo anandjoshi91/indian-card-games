@@ -4,3 +4,4 @@ export { createBot, think, LEVELS } from './bot.js';
 export { createMongoose, turnOver, put, placesFor, left, isDone, mongooseBot, saveMongoose, loadMongoose, OVERLOOKS } from './mongoose.js';
 export { createGulamChor, createOldMaid, putPair, putAllPairs, pairsIn, sourceOf, draw, mixHand, hasChor, saveGulamChor, loadGulamChor, JACK, OUT, OUT_QUEEN } from './gulam-chor.js';
 export { createBadamSaat, createSevens, canPlay, openPlaces, playCard, pass, nextRound, badamWinners, badamView, badamBot, pointsIn, saveBadamSaat, loadBadamSaat, BADAM_LEVELS, OPENER } from './badam-saat.js';
+export { createGoFish, askable, ask, fish, goFishWinners, goFishView, goFishOdds, goFishBot, saveGoFish, loadGoFish, handSize, GO_FISH_LEVELS } from './go-fish.js';

@@ -1,6 +1,6 @@
 # indian-card-games
 
-The rules of seven Indian card games (and their Western twins, **Old Maid**, **Spades**, **Oh Hell** and **Sevens**) and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break**, **Mongoose**, **Gulam Chor** and **Badam Saat (Sevens)**. Plain JavaScript, no dependencies, runs in the browser and in Node.
+The rules of seven Indian card games (and their Western twins, **Old Maid**, **Spades**, **Oh Hell** and **Sevens**, and the American **Go Fish**) and computer players for them: **2-3-5 (Do Teen Paanch)**, **Mendikot**, **Judgement (Kachuful)**, **Call Break**, **Mongoose**, **Gulam Chor** and **Badam Saat (Sevens)**. Plain JavaScript, no dependencies, runs in the browser and in Node.
 
 ```js
 import { createGame, play, viewOf, isOver, winners, createBot } from 'indian-card-games';
@@ -53,6 +53,17 @@ console.log(g.scores, badamWinners(g));                                         
 Among three easy players (fair share 25%), `medium` wins 52% of the games and `hard` 63%; `hard` wins 36% among three medium ones. `hard` imagines the hidden cards 60 times, in agreement with who had to pass, and takes about 0.1 seconds at most.
 
 **Sevens** (Fan Tan) is the Western form: `createSevens({ seed: 7 })`, and the rest as above. The 7 of diamonds starts, and jacks, queens and kings count 10.
+
+## Go Fish
+
+```js
+import { createGoFish, ask, fish, goFishView, goFishBot, goFishWinners } from 'indian-card-games';
+const g = createGoFish({ players: 4, seed: 7 }), bot = goFishBot('medium');                // 2 to 6 players
+while (g.phase !== 'over') g.phase === 'fish' ? fish(g, Math.floor(Math.random() * g.pond.length)) : ask(g, ...bot(goFishView(g, g.turn)));
+console.log(g.books, goFishWinners(g));                                                   // the most books win
+```
+
+`g.known` and `g.maybe` hold what everybody could have heard: who must have which cards, and who may have more. `easy` forgets nearly all of it, `medium` remembers a third and `hard` everything. Among three easy players (fair share 25%), `medium` wins about 50% of the games and `hard` 75%. With two players it is mostly luck. `goFishOdds(view, player, rank)` tells how likely a "yes" is.
 
 ## The computer players
 

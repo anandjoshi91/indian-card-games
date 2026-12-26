@@ -79,3 +79,13 @@ Four players by default, three to eight are possible. All 52 cards are dealt.
 - **The winner:** the lowest score after five rounds.
 - Sources: [GameYantra](https://gameyantra.com/games/badamsaat/) and [Pagat on Sevens](https://www.pagat.com/layout/sevens.html). Many families play single rounds, or for counters.
 - **Sevens, Fan Tan or Parliament** (`createSevens`), as played in Western countries: the 7 of diamonds starts, and the picture cards count 10. Pagat's basic game lets the player after the dealer start with any 7 and ranks the ace above the king; both ways are common.
+
+## Go Fish: `createGoFish`
+Two to six players, best with three to five.
+- **The deal:** seven cards each with two or three players, five each with more. The rest is the pond.
+- **Your turn:** ask one player for a rank that you have yourself. They give you all their cards of that rank, and you go again.
+- **Go fish:** if they have none, you take any card from the pond. If it is the rank you asked for you go again, otherwise the turn goes to the next player.
+- **Books:** four cards of a rank go down at once. A book of another rank made by a lucky card does not give another turn.
+- **No cards left:** you take five new ones from the pond, or what is left there. With an empty pond nobody fishes any more, and players without cards are passed over.
+- **The end:** all 13 books are made, and the most books win. Ties are shared.
+- Sources: [Pagat](https://www.pagat.com/quartet/gofish.html) and [Bicycle](https://bicyclecards.com/how-to-play/go-fish/). Pagat deals five cards to three players and ends the basic game when somebody runs out of cards or the pond is empty; playing on with new cards until all books are made is its variant. In Bicycle's rules any fourth card gives another turn.
